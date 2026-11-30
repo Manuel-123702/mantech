@@ -169,39 +169,39 @@ function InternProfileForm({
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+        <div className="sm:col-span-2 min-w-0">
           <Label htmlFor="fullName">Full legal name</Label>
-          <div className="mt-1.5 flex items-center gap-2">
+          <div className="mt-1.5 flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
             <Input
               id="fullName"
               value={user.fullName || ""}
               disabled
-              className="flex-1 bg-slate-50 text-slate-500 cursor-not-allowed"
+              className="w-full min-w-0 flex-1 bg-slate-50 text-slate-500 cursor-not-allowed"
             />
             <Badge
               variant="secondary"
-              className="bg-emerald-100 text-emerald-700 border-emerald-200"
+              className="w-fit shrink-0 bg-emerald-100 text-emerald-700 border-emerald-200"
             >
-              <UserIcon className="w-3 h-3 mr-1" />
+              <UserIcon className="w-3 h-3 mr-1 shrink-0" />
               Managed by Clerk
             </Badge>
           </div>
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 min-w-0">
           <Label htmlFor="email">Email address</Label>
-          <div className="mt-1.5 flex items-center gap-2">
+          <div className="mt-1.5 flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
             <Input
               id="email"
               value={user.email}
               type="email"
               disabled
-              className="flex-1 bg-slate-50 text-slate-500 cursor-not-allowed"
+              className="w-full min-w-0 flex-1 bg-slate-50 text-slate-500 cursor-not-allowed"
             />
             <Badge
               variant="secondary"
-              className="bg-emerald-100 text-emerald-700 border-emerald-200"
+              className="w-fit shrink-0 bg-emerald-100 text-emerald-700 border-emerald-200"
             >
               Verified
             </Badge>
@@ -269,20 +269,20 @@ function InternProfileForm({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 min-w-0">
+        <div className="sm:col-span-2 min-w-0">
           <Label htmlFor="photo">Profile photo</Label>
-          <div className="mt-1.5 flex items-center gap-4">
+          <div className="mt-1.5 flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
             {form.avatarUrl ? (
               <Image
                 src={form.avatarUrl}
                 alt="Profile"
                 width={48}
                 height={48}
-                className="h-12 w-12 rounded-full object-cover border border-slate-200"
+                className="h-12 w-12 shrink-0 rounded-full object-cover border border-slate-200"
               />
             ) : (
-              <div className="h-12 w-12 rounded-full bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400">
+              <div className="h-12 w-12 shrink-0 rounded-full bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400">
                 <UserIcon className="h-5 w-5" />
               </div>
             )}
@@ -312,27 +312,27 @@ function InternProfileForm({
                   setAvatarFile(null);
                 }
               }}
-              className="flex-1"
+              className="w-full min-w-0 max-w-full flex-1 text-xs file:mr-2 file:rounded-md file:border-0 file:bg-blue-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-blue-700"
             />
           </div>
           {form.avatarUrl && (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 break-words">
               Photo saved. Remove the file above to select a new one.
             </p>
           )}
         </div>
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 min-w-0">
           <Label htmlFor="cv">Resume / CV (PDF)</Label>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 min-w-0">
             {form.cvUrl ? (
               <a
                 href={form.cvUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-blue-700 hover:underline"
+                className="flex items-center gap-2 text-sm text-blue-700 hover:underline min-w-0 max-w-full break-all"
               >
-                <Download className="h-4 w-4" />
-                {form.cvFileName || form.cvUrl.split("/").pop()}
+                <Download className="h-4 w-4 shrink-0" />
+                <span className="break-all">{form.cvFileName || form.cvUrl.split("/").pop()}</span>
               </a>
             ) : (
               <span className="text-sm text-slate-500">No CV uploaded yet.</span>
@@ -389,35 +389,37 @@ function InternProfileForm({
         </div>
       </div>
 
-      <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-4 min-w-0">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Privacy controls
         </h4>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-slate-900">
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-slate-900 break-words">
               Phone visible to verified organizations
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 break-words">
               When disabled, organizations must use the contact flow first.
             </p>
           </div>
           <Switch
+            className="shrink-0"
             checked={!!form.isPhonePublic}
             onCheckedChange={(v) => setForm({ ...form, isPhonePublic: v })}
           />
         </div>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-slate-900">
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-slate-900 break-words">
               Show my Passport in recruiter search
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 break-words">
               When disabled, your profile won&apos;t appear in Intern Passport
               discovery.
             </p>
           </div>
           <Switch
+            className="shrink-0"
             checked={!!form.isCvSearchable}
             onCheckedChange={(v) => setForm({ ...form, isCvSearchable: v })}
           />
@@ -425,11 +427,11 @@ function InternProfileForm({
       </div>
 
       {/* Career acquisition signals — improve readiness over time. */}
-      <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-4 min-w-0">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Career signals
         </h4>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 min-w-0">
           <div>
             <Label htmlFor="targetRole">Target role</Label>
             <Input
@@ -477,8 +479,8 @@ function InternProfileForm({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 pt-2">
-        <div className="text-xs text-slate-500">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 min-w-0">
+        <div className="text-xs text-slate-500 min-w-0 break-words">
           {profile ? (
             <>
               Readiness score:{" "}
@@ -511,7 +513,7 @@ function InternProfileForm({
         <Button
           type="submit"
           disabled={saving}
-          className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+          className="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
         >
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -593,17 +595,18 @@ function InternNotificationsSection({ user }: { user: InternSettingsUser }) {
           Preferences saved.
         </div>
       )}
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-xl border min-w-0">
         {items.map((item) => (
           <li
             key={item.id}
-            className="p-4 flex items-start justify-between gap-3"
+            className="p-3.5 sm:p-4 flex items-start justify-between gap-3 min-w-0"
           >
-            <div>
-              <p className="font-medium text-slate-900">{item.label}</p>
-              <p className="text-sm text-slate-500">{item.desc}</p>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-slate-900 break-words">{item.label}</p>
+              <p className="text-sm text-slate-500 break-words">{item.desc}</p>
             </div>
             <Switch
+              className="shrink-0"
               checked={!!states[item.id]}
               onCheckedChange={(v) =>
                 setStates((s) => ({ ...s, [item.id]: v }))
@@ -612,15 +615,15 @@ function InternNotificationsSection({ user }: { user: InternSettingsUser }) {
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+        <p className="text-xs text-slate-500 break-words">
           Messages delivered via in-platform notification & email where
           applicable.
         </p>
         <Button
           onClick={savePrefs}
           disabled={saving}
-          className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+          className="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
         >
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -2267,10 +2267,10 @@ export default function HomePage() {
                   Digital supervision connects students, academic mentors, and verified employers in real time.
                 </p>
                 <Link
-                  href="/services/universities"
+                  href="/contact"
                   className="inline-flex items-center justify-center gap-1.5 w-full rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold py-2.5 px-3 transition-colors"
                 >
-                  University Details <ArrowRight className="w-3 h-3" />
+                  Partner With Us <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
             </div>

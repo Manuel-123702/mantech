@@ -38,9 +38,9 @@ export default async function InternSettingsDashboardPage() {
   const profile = user.internProfile;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 sm:p-6 shadow-lg">
-        <div className="flex flex-wrap items-center gap-4">
+    <div className="space-y-6 min-w-0">
+      <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-6 shadow-lg min-w-0 overflow-hidden">
+        <div className="flex flex-wrap items-center gap-4 min-w-0">
           <CandidateAvatar
             src={user.avatarUrl}
             name={user.fullName || user.email || "Candidate"}
@@ -61,19 +61,19 @@ export default async function InternSettingsDashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 sm:p-6 shadow-lg">
-            <div className="mb-4">
-              <h2 className="text-lg font-bold text-white inline-flex items-center gap-2">
+      <div className="grid gap-6 lg:grid-cols-3 min-w-0">
+        <div className="space-y-6 lg:col-span-2 min-w-0">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-6 shadow-lg min-w-0 overflow-hidden">
+            <div className="mb-4 min-w-0">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2 break-words">
                 <User className="h-5 w-5 text-blue-400 shrink-0" />
-                Profile information
+                <span>Profile information</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1 break-words">
                 Update your contact details and discoverability preferences.
               </p>
             </div>
-            <div className="rounded-xl bg-white p-4 sm:p-5 text-slate-900">
+            <div className="rounded-xl bg-white p-3.5 sm:p-5 text-slate-900 min-w-0 overflow-hidden">
               <InternSettingsClient
                 mode="profile"
                 user={{
@@ -113,17 +113,17 @@ export default async function InternSettingsDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 sm:p-6 shadow-lg">
-            <div className="mb-4">
-              <h2 className="text-lg font-bold text-white inline-flex items-center gap-2">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-6 shadow-lg min-w-0 overflow-hidden">
+            <div className="mb-4 min-w-0">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2 break-words">
                 <Bell className="h-5 w-5 text-blue-400 shrink-0" />
-                Notification preferences
+                <span>Notification preferences</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1 break-words">
                 Control what updates you receive from MANTECH.
               </p>
             </div>
-            <div className="rounded-xl bg-white p-4 sm:p-5 text-slate-900">
+            <div className="rounded-xl bg-white p-3.5 sm:p-5 text-slate-900 min-w-0 overflow-hidden">
               <InternSettingsClient
                 mode="notifications"
                 user={{
@@ -138,8 +138,8 @@ export default async function InternSettingsDashboardPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 shadow-lg">
+        <div className="space-y-6 min-w-0">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-5 shadow-lg min-w-0 overflow-hidden">
             <h2 className="text-base font-bold text-white inline-flex items-center gap-2 mb-4">
               <Shield className="h-4 w-4 text-blue-400 shrink-0" />
               Security &amp; authentication
@@ -178,10 +178,10 @@ export default async function InternSettingsDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 shadow-lg">
-            <h2 className="text-base font-bold text-white inline-flex items-center gap-2 mb-3">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-5 shadow-lg min-w-0 overflow-hidden">
+            <h2 className="text-base font-bold text-white flex items-center gap-2 mb-3 break-words">
               <History className="h-4 w-4 text-blue-400 shrink-0" />
-              Recent notifications
+              <span>Recent notifications</span>
             </h2>
             <p className="text-xs text-slate-300 break-words">
               Application and interview status changes will appear here. See{" "}
@@ -195,10 +195,10 @@ export default async function InternSettingsDashboardPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 shadow-lg">
-            <h2 className="text-base font-bold text-white inline-flex items-center gap-2 mb-3">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-5 shadow-lg min-w-0 overflow-hidden">
+            <h2 className="text-base font-bold text-white flex items-center gap-2 mb-3 break-words">
               <Briefcase className="h-4 w-4 text-blue-400 shrink-0" />
-              MANTECH support
+              <span>MANTECH support</span>
             </h2>
             <a
               href={APP_CONFIG.contacts.whatsappLink}

@@ -59,11 +59,29 @@ export default async function AdminOverviewPage() {
     totalInterns,
     companyCount,
     universityCount,
+  ] = await Promise.all([
+    prisma.user.groupBy({ by: ['role'], _count: { _all: true } }),
+    prisma.user.count({ where: { status: 'suspended' } }),
+    prisma.internProfile.count(),
+    prisma.organization.count({ where: { type: 'COMPANY' } }),
+    prisma.organization.count({ where: { type: 'UNIVERSITY' } }),
+  ]);
+
+  const [
     pendingVerification,
     opportunitiesByStatus,
     applicationsTotal,
     applicationsByStatus,
     placementsByStatus,
+  ] = await Promise.all([
+    prisma.organization.count({ where: { verificationStatus: 'PENDING' } }),
+    prisma.internshipOpportunity.groupBy({ by: ['moderationStatus'], _count: { _all: true } }),
+    prisma.application.count(),
+    prisma.application.groupBy({ by: ['status'], _count: { _all: true } }),
+    prisma.placement.groupBy({ by: ['status'], _count: { _all: true } }),
+  ]);
+
+  const [
     passportsTotal,
     unverifiedPassports,
     pendingSubscriptions,
@@ -71,16 +89,6 @@ export default async function AdminOverviewPage() {
     activeFeatured,
     recentAudit,
   ] = await Promise.all([
-    prisma.user.groupBy({ by: ['role'], _count: { _all: true } }),
-    prisma.user.count({ where: { status: 'suspended' } }),
-    prisma.internProfile.count(),
-    prisma.organization.count({ where: { type: 'COMPANY' } }),
-    prisma.organization.count({ where: { type: 'UNIVERSITY' } }),
-    prisma.organization.count({ where: { verificationStatus: 'PENDING' } }),
-    prisma.internshipOpportunity.groupBy({ by: ['moderationStatus'], _count: { _all: true } }),
-    prisma.application.count(),
-    prisma.application.groupBy({ by: ['status'], _count: { _all: true } }),
-    prisma.placement.groupBy({ by: ['status'], _count: { _all: true } }),
     prisma.internPassport.count(),
     prisma.internPassport.count({ where: { isVerified: false } }),
     prisma.organizationSubscription.findMany({

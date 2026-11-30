@@ -33,7 +33,16 @@ export async function syncDbUser(): Promise<SyncedUser | null> {
     include: USER_INCLUDE,
   });
 
-  const clerk = await currentUser();
+  if (existing && resolveRole(existing.email, existing.role) === existing.role) {
+    return existing;
+  }
+
+  let clerk: Awaited<ReturnType<typeof currentUser>> = null;
+  try {
+    clerk = await currentUser();
+  } catch {
+    return existing ?? null;
+  }
   if (!clerk) return existing ?? null;
 
   const email = clerk.emailAddresses[0]?.emailAddress;

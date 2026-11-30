@@ -80,7 +80,7 @@ const SERVICES = [
       '50+ authorized coordinator accounts for large institutions',
       'Bilingual dashboard — French and English interface modes',
     ],
-    href: '/services/universities',
+    href: '/contact',
     img: '/images/violet_tech_bg.jpg',
     imgBlend: 'luminosity',
     statLabel: 'Semester pricing',

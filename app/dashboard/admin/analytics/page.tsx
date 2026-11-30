@@ -60,21 +60,6 @@ export default async function AdminAnalyticsPage() {
     universityCount,
     opportunityCount,
     publishedOppCount,
-    applicationCount,
-    placementCount,
-    passportCount,
-    featuredActive,
-    verifiedOrgs,
-    pendingVerifications,
-    usersByRole,
-    oppsByField,
-    oppsByRegion,
-    appsByStatus,
-    placementsByStatus,
-    internsByQualification,
-    companiesByIndustry,
-    recentSignups,
-    recentOpps,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.internProfile.count(),
@@ -84,6 +69,16 @@ export default async function AdminAnalyticsPage() {
     prisma.internshipOpportunity.count({
       where: { moderationStatus: "PUBLISHED" },
     }),
+  ]);
+
+  const [
+    applicationCount,
+    placementCount,
+    passportCount,
+    featuredActive,
+    verifiedOrgs,
+    pendingVerifications,
+  ] = await Promise.all([
     prisma.application.count(),
     prisma.placement.count(),
     prisma.internPassport.count(),
@@ -92,6 +87,15 @@ export default async function AdminAnalyticsPage() {
     }),
     prisma.organization.count({ where: { verificationStatus: "VERIFIED" } }),
     prisma.organization.count({ where: { verificationStatus: "PENDING" } }),
+  ]);
+
+  const [
+    usersByRole,
+    oppsByField,
+    oppsByRegion,
+    appsByStatus,
+    placementsByStatus,
+  ] = await Promise.all([
     prisma.user.groupBy({ by: ["role"], _count: { _all: true } }),
     prisma.internshipOpportunity
       .groupBy({ by: ["fieldId"], _count: { _all: true } })
@@ -137,6 +141,14 @@ export default async function AdminAnalyticsPage() {
       .then((rows) =>
         rows.map((r) => ({ label: r.status, count: r._count._all })),
       ),
+  ]);
+
+  const [
+    internsByQualification,
+    companiesByIndustry,
+    recentSignups,
+    recentOpps,
+  ] = await Promise.all([
     prisma.internProfile
       .groupBy({ by: ["qualification"], _count: { _all: true } })
       .then((rows) =>
