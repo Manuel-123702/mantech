@@ -3,6 +3,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/lib/clerk';
+import { I18nProvider } from '@/lib/i18n/context';
 import { Navbar } from '@/components/shared/navbar';
 import { Footer } from '@/components/shared/footer';
 import { LoadingScreen } from '@/components/shared/loading-screen';
@@ -32,17 +33,19 @@ const OfflineDetector = dynamic(
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
-    <AuthProvider>
-      <LoadingScreen />
-      <Navbar />
-      <main className="min-h-screen pt-16">{children}</main>
-      <Footer />
-      <WhatsAppToastListener />
-      <WhatsAppFloat />
-      <ScrollToTop />
-      <PWAInstallPrompt />
-      <OfflineDetector />
-      <Toaster position="top-center" richColors closeButton />
-    </AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <LoadingScreen />
+        <Navbar />
+        <main className="min-h-screen pt-16">{children}</main>
+        <Footer />
+        <WhatsAppToastListener />
+        <WhatsAppFloat />
+        <ScrollToTop />
+        <PWAInstallPrompt />
+        <OfflineDetector />
+        <Toaster position="top-center" richColors closeButton />
+      </AuthProvider>
+    </I18nProvider>
   );
 }

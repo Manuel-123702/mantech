@@ -9,11 +9,12 @@ import {
   Circle,
   History as HistoryIcon,
   Bell,
-  CalendarClock,
   Sparkles,
   UserPlus,
   MessageCircle,
   LayoutDashboard,
+  Bookmark,
+  ExternalLink,
 } from 'lucide-react';
 
 import { syncDbUser } from '@/lib/authz';
@@ -26,56 +27,13 @@ import { waReferralLink } from '@/lib/whatsapp';
 import { getReferralStats } from '@/lib/referrals';
 import { buildReadinessChecklist, readinessPercent, nextActions } from '@/lib/readiness';
 import { loadInternHistory } from '@/lib/intern-history-data';
-import { statusLabel } from '@/lib/intern-history';
 import { calculateMatch, matchLabel, type MatchProfile } from '@/lib/matching';
 import { UrgentAcademicMatchCard } from '@/components/intern/urgent-academic-match-card';
 
 export const metadata = {
-  title: 'Intern Dashboard | MANTECH Nexus',
+  title: 'Candidate Dashboard | MANTECH Nexus',
   robots: { index: false, follow: false },
 };
-
-/** Statuses that mean the intern should expect contact from a recruiter. */
-const ACTIONABLE_STATUSES = ['SHORTLISTED', 'INTERVIEW', 'SELECTED'];
-
-const PIPELINE_STAGES = [
-  'SUBMITTED',
-  'UNDER_REVIEW',
-  'SHORTLISTED',
-  'INTERVIEW',
-  'SELECTED',
-] as const;
-
-function statusBadgeClass(status: string): string {
-  switch (status) {
-    case 'SELECTED':
-    case 'PLACED':
-    case 'INTERNSHIP_ACTIVE':
-    case 'COMPLETED':
-      return 'bg-emerald-100 text-emerald-700';
-    case 'INTERVIEW':
-      return 'bg-blue-100 text-blue-700';
-    case 'SHORTLISTED':
-    case 'UNDER_REVIEW':
-      return 'bg-amber-100 text-amber-700';
-    case 'REJECTED':
-    case 'WITHDRAWN':
-    case 'CANCELLED':
-      return 'bg-slate-100 text-slate-600';
-    default:
-      return 'bg-slate-100 text-slate-700';
-  }
-}
-
-/** Applications that reached `stage`, counting those who moved past it. */
-function reachedStage(statuses: string[], stage: string): number {
-  const target = PIPELINE_STAGES.indexOf(stage as (typeof PIPELINE_STAGES)[number]);
-  return statuses.filter((status) => {
-    const index = PIPELINE_STAGES.indexOf(status as (typeof PIPELINE_STAGES)[number]);
-    if (index === -1) return false;
-    return index >= target;
-  }).length;
-}
 
 export default async function InternDashboardPage() {
   const user = await syncDbUser();
@@ -131,11 +89,10 @@ export default async function InternDashboardPage() {
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 <div>
                   <p className="text-sm font-bold text-white">
-                    Track your applications
+                    Save &amp; track opportunities
                   </p>
                   <p className="text-xs text-slate-300">
-                    Follow your journey from submitted to selected — all in
-                    one place.
+                    Bookmark matching roles and apply directly on the company&apos;s website or in person.
                   </p>
                 </div>
               </div>
@@ -175,28 +132,36 @@ export default async function InternDashboardPage() {
       passport: { select: { viewCount: true, summary: true, headline: true } },
       skills: { select: { id: true }, take: 1 },
       educations: { select: { id: true }, take: 1 },
-      applications: {
-        select: {
-          id: true,
-          status: true,
-          opportunityId: true,
-          opportunity: {
-            select: { title: true, organization: { select: { name: true } } },
-          },
-          job: {
-            select: { title: true, organization: { select: { name: true } } },
-          },
-          interviews: { select: { id: true, scheduledAt: true, status: true } },
-        },
-        orderBy: { createdAt: 'desc' },
-      },
     },
   });
 
-  const [savedCount, unreadCount] = await Promise.all([
+  const [savedRows, savedCount, unreadCount] = await Promise.all([
+    prisma.savedOpportunity.findMany({
+      where: { userId: user.id },
+      orderBy: { savedAt: 'desc' },
+      take: 5,
+    }),
     prisma.savedOpportunity.count({ where: { userId: user.id } }),
     prisma.notification.count({ where: { userId: user.id, isRead: false } }),
   ]);
+  const savedOppIds = savedRows.map((r) => r.opportunityId);
+  const savedOpps = savedOppIds.length
+    ? await prisma.internshipOpportunity.findMany({
+        where: { id: { in: savedOppIds } },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          city: true,
+          applicationUrl: true,
+          organization: { select: { name: true, website: true } },
+        },
+      })
+    : [];
+  const savedOppMap = new Map(savedOpps.map((o) => [o.id, o]));
+  const savedItems = savedRows
+    .map((r) => ({ id: r.id, opportunity: savedOppMap.get(r.opportunityId) }))
+    .filter((r) => Boolean(r.opportunity));
 
   // PLACEHOLDER_BODY
 
@@ -252,7 +217,6 @@ export default async function InternDashboardPage() {
   }
 
   // Every number below comes from the real saved records — nothing is made up.
-  const applications = profile.applications;
   const checklist = buildReadinessChecklist({
     hasCv: Boolean(profile.cvUrl),
     hasPhoto: Boolean(profile.user.avatarUrl),
@@ -270,19 +234,6 @@ export default async function InternDashboardPage() {
   });
   const computedReadiness = readinessPercent(checklist);
   const todo = nextActions(checklist);
-  const statuses = applications.map((application) => application.status);
-
-  const upcomingInterviews = applications
-    .flatMap((application) =>
-      application.interviews
-        .filter((interview) => interview.status === 'scheduled')
-        .map((interview) => ({ ...interview, application })),
-    )
-    .sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime());
-
-  const inProgress = applications.filter((application) =>
-    ACTIONABLE_STATUSES.includes(application.status),
-  );
 
   const history = await loadInternHistory(user.id);
 
@@ -291,8 +242,7 @@ export default async function InternDashboardPage() {
 
   // ───── RANKED RECOMMENDATIONS ─────
   // "Recommended for you" — scored with the same matching engine that powers
-  // the Best-match sort on /internships. Only live (PUBLISHED, non-expired)
-  // openings the intern has NOT already applied to are considered.
+  // the Best-match sort on /internships.
   const matchSource = await prisma.internProfile.findUnique({
     where: { userId: user.id },
     select: {
@@ -312,14 +262,10 @@ export default async function InternDashboardPage() {
     preferredWorkMode: matchSource?.preferredWorkMode ?? null,
     wantsPaid: null,
   };
-  const appliedOpportunityIds = profile.applications
-    .map((application) => application.opportunityId)
-    .filter((id): id is string => typeof id === 'string' && id.length > 0);
   const openOpportunities = await prisma.internshipOpportunity.findMany({
     where: {
       moderationStatus: 'PUBLISHED',
       deadline: { gte: new Date() },
-      id: { notIn: appliedOpportunityIds },
     },
     select: {
       id: true,
@@ -356,10 +302,10 @@ export default async function InternDashboardPage() {
     .slice(0, 3);
 
   const stats = [
-    { label: 'Applications', value: String(applications.length), icon: Briefcase, tone: 'text-blue-600' },
-    { label: 'Saved', value: String(savedCount), icon: Search, tone: 'text-emerald-600' },
-    { label: 'Passport views', value: String(profile.passport?.viewCount ?? 0), icon: Eye, tone: 'text-amber-600' },
-    { label: 'Profile readiness', value: `${computedReadiness}%`, icon: Award, tone: 'text-violet-600' },
+    { label: 'Tracked', value: String(savedCount), icon: Bookmark, tone: 'text-blue-500' },
+    { label: 'Matches', value: String(recommended.length), icon: Sparkles, tone: 'text-emerald-500' },
+    { label: 'Passport views', value: String(profile.passport?.viewCount ?? 0), icon: Eye, tone: 'text-amber-500' },
+    { label: 'Profile readiness', value: `${computedReadiness}%`, icon: Award, tone: 'text-violet-500' },
   ];
 
   return (
@@ -369,7 +315,7 @@ export default async function InternDashboardPage() {
           Welcome back, {profile.user.fullName.split(' ')[0]}
         </h1>
         <p className="mt-1 text-sm text-slate-300">
-          Track your applications, interviews and progress across Cameroon.
+          Discover verified opportunities, get notified of matches, and apply directly to employers across Cameroon.
         </p>
       </div>
 
@@ -387,46 +333,19 @@ export default async function InternDashboardPage() {
         ))}
       </div>
 
-      {(upcomingInterviews.length > 0 ||
-        inProgress.length > 0 ||
-        todo.length > 0 ||
-        unreadCount > 0) && (
+      {(todo.length > 0 || unreadCount > 0) && (
           <div className="rounded-3xl border border-blue-500/30 bg-blue-950/40 backdrop-blur-xl p-6 shadow-xl text-white">
             <h2 className="flex items-center gap-2 text-base font-bold text-blue-300 font-heading">
               <Sparkles className="h-4 w-4 text-blue-400" aria-hidden="true" />
               Next actions
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {upcomingInterviews.slice(0, 2).map((interview) => (
-                <li key={interview.id} className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
-                  <CalendarClock className="h-4 w-4 text-blue-400" aria-hidden="true" />
-                  <span className="font-bold text-white">Interview:</span>
-                  <span className="text-slate-200">
-                    {interview.application?.opportunity?.title ?? 'Unknown opportunity'} ·{' '}
-                    {interview.application?.opportunity?.organization?.name ?? 'Unknown organization'}
-                  </span>
-                  <span className="text-xs text-blue-300 font-mono ml-auto">
-                    {new Date(interview.scheduledAt).toLocaleString()}
-                  </span>
-                </li>
-              ))}
-              {inProgress.length > 0 && (
-                <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
-                  <Award className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                  <span className="font-bold text-white">
-                    {inProgress.length} application{inProgress.length === 1 ? '' : 's'} in progress:
-                  </span>
-                  <span className="text-slate-300">
-                    {inProgress.map((a) => statusLabel(a.status)).join(', ')}
-                  </span>
-                </li>
-              )}
               {todo.length > 0 && (
                 <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
                   <Circle className="h-4 w-4 text-amber-400" aria-hidden="true" />
                   <span className="font-bold text-white">Strengthen your profile:</span>
                   <span className="text-slate-300">
-                    {todo.length} checklist item{todo.length === 1 ? '' : 's'} to improve readiness
+                    {todo.length} checklist item{todo.length === 1 ? '' : 's'} to improve employer visibility
                   </span>
                 </li>
               )}
@@ -434,7 +353,7 @@ export default async function InternDashboardPage() {
                 <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
                   <Bell className="h-4 w-4 text-blue-400" aria-hidden="true" />
                   <span className="font-bold text-white">
-                    {unreadCount} unread update{unreadCount === 1 ? '' : 's'}
+                    {unreadCount} unread opportunity alert{unreadCount === 1 ? '' : 's'}
                   </span>
                 </li>
               )}
@@ -489,29 +408,23 @@ export default async function InternDashboardPage() {
         </div>
 
         <div className="rounded-3xl border border-slate-700/80 bg-slate-900/85 backdrop-blur-xl p-6 shadow-xl text-white">
-          <h2 className="text-base font-bold text-white font-heading">Application pipeline</h2>
-          {applications.length === 0 ? (
-            <div className="mt-6 text-center">
-              <Briefcase className="mx-auto h-8 w-8 text-slate-500" aria-hidden="true" />
-              <p className="mt-3 text-xs text-slate-400">No applications yet.</p>
-              <Link href="/internships" className="mt-4 inline-block">
-                <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-500 rounded-xl text-xs">
-                  Browse internships
-                </Button>
-              </Link>
+          <h2 className="text-base font-bold text-white font-heading">How MANTECH Works</h2>
+          <div className="mt-4 space-y-3 text-xs text-slate-300">
+            <div className="rounded-xl bg-slate-800/60 border border-slate-700/40 p-3">
+              <p className="font-bold text-white">1. Discover &amp; Get Notified</p>
+              <p className="mt-1 text-slate-400">Browse verified postings or receive alerts when matching opportunities appear.</p>
             </div>
-          ) : (
-            <ul className="mt-4 space-y-2.5">
-              {PIPELINE_STAGES.map((stage) => (
-                <li key={stage} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/40">
-                  <span className="text-slate-300 font-medium">{statusLabel(stage)}</span>
-                  <span className="font-extrabold text-white font-mono">
-                    {reachedStage(statuses, stage)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+            <div className="rounded-xl bg-slate-800/60 border border-slate-700/40 p-3">
+              <p className="font-bold text-white">2. Apply Directly Yourself</p>
+              <p className="mt-1 text-slate-400">Visit the employer&apos;s official website or apply in person with your Passport QR code.</p>
+            </div>
+            <Link href="/internships" className="block pt-1">
+              <Button size="sm" className="w-full bg-blue-600 text-white hover:bg-blue-500 rounded-xl text-xs font-bold">
+                <Search className="mr-1.5 h-3.5 w-3.5" />
+                Explore Opportunities
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
       {recommended.length > 0 && (
@@ -572,7 +485,7 @@ export default async function InternDashboardPage() {
 
       <div className="rounded-3xl border border-slate-700/80 bg-slate-900/85 backdrop-blur-xl shadow-xl overflow-hidden text-white">
         <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <h2 className="text-base font-bold text-white font-heading">Recent applications</h2>
+          <h2 className="text-base font-bold text-white font-heading">Tracked Opportunities</h2>
           <Link
             href="/dashboard/intern/applications"
             className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
@@ -580,11 +493,11 @@ export default async function InternDashboardPage() {
             View all →
           </Link>
         </div>
-        {applications.length === 0 ? (
+        {savedItems.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <Briefcase className="mx-auto h-8 w-8 text-slate-500" aria-hidden="true" />
+            <Bookmark className="mx-auto h-8 w-8 text-slate-500" aria-hidden="true" />
             <p className="mt-3 text-xs text-slate-400">
-              You have not applied to any internship yet.
+              You have not saved any opportunities yet.
             </p>
             <Link href="/internships" className="mt-4 inline-block">
               <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-500 rounded-xl text-xs">
@@ -594,26 +507,43 @@ export default async function InternDashboardPage() {
           </div>
         ) : (
           <ul className="divide-y divide-slate-800">
-            {applications.slice(0, 5).map((application) => (
-              <li
-                key={application.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-slate-800/40 transition-colors"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-white">
-                    {application.opportunity?.title ?? application.job?.title ?? 'Application'}
-                  </p>
-                  <p className="truncate text-xs text-slate-400">
-                    {application.opportunity?.organization.name ?? application.job?.organization.name ?? ''}
-                  </p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${statusBadgeClass(application.status)}`}
+            {savedItems.map((item) => {
+              const opp = item.opportunity;
+              if (!opp) return null;
+              const ext = opp.applicationUrl || opp.organization?.website || null;
+              return (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-slate-800/40 transition-colors"
                 >
-                  {statusLabel(application.status)}
-                </span>
-              </li>
-            ))}
+                  <div className="min-w-0">
+                    <Link href={`/internships/${opp.slug}`} className="truncate text-sm font-bold text-white hover:text-blue-400 block">
+                      {opp.title}
+                    </Link>
+                    <p className="truncate text-xs text-slate-400">
+                      {opp.organization?.name ?? 'Verified Employer'}{opp.city ? ` · ${opp.city}` : ''}
+                    </p>
+                  </div>
+                  {ext ? (
+                    <a
+                      href={ext.startsWith('http') ? ext : `https://${ext}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-600/20 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-600/30"
+                    >
+                      Apply Externally <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={`/internships/${opp.slug}`}
+                      className="shrink-0 rounded-full bg-blue-600/20 border border-blue-500/30 px-3 py-1 text-xs font-bold text-blue-300 hover:bg-blue-600/30"
+                    >
+                      View Details
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

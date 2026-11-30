@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/shared/share-button";
 import { CandidateAvatar } from "@/components/shared/candidate-avatar";
 import { CvViewButton } from "@/components/shared/cv-viewer-modal";
+import { PassportQrModal } from "@/components/shared/passport-qr-modal";
+import { ReadinessChecklist } from "@/components/intern/readiness-checklist";
+import { generateQrDataUrl } from "@/lib/qr-code";
 import { waSharePassportLink } from "@/lib/whatsapp";
 import {
   Edit,
@@ -94,6 +97,22 @@ export default async function InternPassportDashboardPage() {
     );
   }
 
+  const passportUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://mantech-nexus.com"}/intern-passports/${profile.id}`;
+  const passportQrDataUrl = await generateQrDataUrl(passportUrl, {
+    width: 300,
+    color: { dark: "#3730a3", light: "#ffffff" },
+  });
+
+  const hasPhoto = Boolean(profile.user.avatarUrl);
+  const hasCv = Boolean(profile.cvUrl || (profile.cvFiles?.length ?? 0) > 0);
+  const hasBio = Boolean(profile.passport?.summary);
+  const hasPhone = Boolean(profile.phone);
+  const hasField = Boolean(profile.fieldOfStudy);
+  const hasRegion = Boolean(profile.region);
+  const hasSkills = (profile.skills?.length ?? 0) > 0;
+  const hasCareerGoals = Boolean(profile.careerGoals);
+  const hasExperiences = (profile.passport?.experiences?.length ?? 0) > 0;
+
   return (
     <div className="space-y-6">
       {/* Header & Action Controls */}
@@ -113,6 +132,11 @@ export default async function InternPassportDashboardPage() {
               Edit Profile
             </Button>
           </Link>
+          <PassportQrModal
+            qrDataUrl={passportQrDataUrl}
+            candidateName={profile.user.fullName || "Candidate"}
+            passportId={profile.id}
+          />
           <ShareButton
             path={`/intern-passports/${profile.id}`}
             title={`${profile.user.fullName} — Candidate Passport`}
@@ -507,6 +531,20 @@ export default async function InternPassportDashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Actionable Profile Readiness Checklist */}
+      <ReadinessChecklist
+        score={profile.readinessScore}
+        hasPhoto={hasPhoto}
+        hasCv={hasCv}
+        hasBio={hasBio}
+        hasPhone={hasPhone}
+        hasField={hasField}
+        hasRegion={hasRegion}
+        hasSkills={hasSkills}
+        hasCareerGoals={hasCareerGoals}
+        hasExperiences={hasExperiences}
+      />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Briefcase,
-  FileText,
+  Bookmark,
   Heart,
   Bell,
   Settings,
@@ -21,8 +21,8 @@ const links = [
   { href: "/jobs", label: "Browse Jobs", icon: Briefcase },
   {
     href: "/dashboard/intern/applications",
-    label: "My Applications",
-    icon: FileText,
+    label: "Opportunity Tracker",
+    icon: Bookmark,
   },
   {
     href: "/dashboard/intern/saved",

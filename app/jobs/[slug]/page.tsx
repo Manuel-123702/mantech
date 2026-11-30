@@ -39,6 +39,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { BoostListingModal } from "@/components/shared/boost-listing-modal";
 import { DownloadPostButton } from "@/components/shared/download-post-button";
+import { OpportunityQrModal } from "@/components/shared/opportunity-qr-modal";
 import { APP_CONFIG } from "@/lib/config";
 import type { Job } from "@/lib/types";
 import Loading from "@/app/loading";
@@ -235,6 +236,14 @@ export default function JobDetailPage() {
               <Share2 className="w-3.5 h-3.5 mr-1.5" />
               Share
             </Button>
+            {job && (
+              <OpportunityQrModal
+                opportunitySlug={job.slug}
+                opportunityTitle={job.title}
+                basePath="jobs"
+                externalUrl={externalUrl || org?.website}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -487,13 +496,13 @@ export default function JobDetailPage() {
 
           {/* Right Sidebar: Organization Profile & Application Box */}
           <div className="space-y-6">
-            {/* Application Action Card */}
+            {/* Direct Application Guide Card */}
             <div className="bg-gradient-to-b from-blue-900/30 to-slate-900 border border-blue-800/40 rounded-2xl p-6 backdrop-blur-xl">
-              <h3 className="text-base font-bold text-white mb-2">Apply for this Position</h3>
-              <p className="text-xs text-slate-400 mb-5">
+              <h3 className="text-base font-bold text-white mb-2">How to Apply Directly</h3>
+              <p className="text-xs text-slate-300 mb-5 leading-relaxed">
                 {isExpired
-                  ? "This recruitment window has passed. Check other active job openings or subscribe for alerts."
-                  : "Submit your candidature directly or connect via MANTECH Concierge for instant recruiter routing."}
+                  ? "This recruitment window has passed. Check other active job openings."
+                  : "MANTECH connects you directly to the employer. Apply on their official website, contact them directly, or apply in person."}
               </p>
 
               {isExpired ? (
@@ -502,61 +511,35 @@ export default function JobDetailPage() {
                     Application Expired
                   </Button>
                   <Link href="/jobs" className="block w-full">
-                    <Button variant="outline" className="w-full border-slate-700 text-slate-200 text-xs hover:bg-slate-800">
+                    <Button variant="outline" className="w-full border-slate-700 bg-slate-800 text-slate-200 text-xs hover:bg-slate-700 hover:text-white">
                       View Active Vacancies
                     </Button>
                   </Link>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {/* Cover letter (optional) */}
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Cover Letter (Optional)
-                    </label>
-                    <textarea
-                      value={coverLetter}
-                      onChange={(e) => setCoverLetter(e.target.value)}
-                      placeholder="Briefly state why you are a good fit for this role…"
-                      className="w-full min-h-[80px] rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 p-2.5 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                    />
-                  </div>
+                  {/* Apply on Employer Website (external) */}
+                  {externalUrl ? (
+                    <a href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full">
+                      <Button className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30">
+                        <ExternalLink className="w-3.5 h-3.5 mr-2" />
+                        Apply on Official Website
+                      </Button>
+                    </a>
+                  ) : org?.website ? (
+                    <a href={org.website.startsWith('http') ? org.website : `https://${org.website}`} target="_blank" rel="noopener noreferrer" className="block w-full">
+                      <Button className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30">
+                        <ExternalLink className="w-3.5 h-3.5 mr-2" />
+                        Apply on Employer Website
+                      </Button>
+                    </a>
+                  ) : null}
 
-                  {applyError && (
-                    <div className="p-2 rounded-xl bg-red-900/20 border border-red-800/50 text-[10px] text-red-400">
-                      {applyError}
-                    </div>
-                  )}
-
-                  {/* Method 1: Apply on MANTECH (internal) */}
-                  <Button
-                    onClick={handleApplyOnMantech}
-                    disabled={submitting || applied}
-                    className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
-                        Submitting…
-                      </>
-                    ) : applied ? (
-                      <>
-                        <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-400" />
-                        Application Submitted
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5 mr-2" />
-                        Apply on MANTECH
-                      </>
-                    )}
-                  </Button>
-
-                  {/* Direct Contact Phone if provided */}
+                  {/* Direct Contact Phone / WhatsApp if provided */}
                   {directPhone ? (
                     <a
                       href={`https://wa.me/${directPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                        `Bonjour, je postule à votre offre "${job.title}" vue sur MANTECH Nexus.`
+                        `Hello, I saw your job posting "${job.title}" on MANTECH Nexus and would like to apply.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -564,44 +547,20 @@ export default function JobDetailPage() {
                     >
                       <Button className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30">
                         <WhatsAppIcon className="w-4 h-4 mr-2" />
-                        Contacter Recruteur sur WhatsApp
+                        Contact Employer on WhatsApp
                       </Button>
                     </a>
                   ) : null}
 
-                  {/* Method 2: Apply on Employer Website (external) */}
-                  {externalUrl ? (
-                    <a href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full">
-                      <Button className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30">
-                        <ExternalLink className="w-3.5 h-3.5 mr-2" />
-                        Postuler sur le Portail Officiel
-                      </Button>
-                    </a>
-                  ) : org?.website ? (
-                    <a href={org.website} target="_blank" rel="noopener noreferrer" className="block w-full">
-                      <Button className="w-full border-slate-700 bg-slate-800/50 hover:bg-slate-700 text-slate-200 font-bold text-xs">
-                        Apply on Employer Website
-                        <ExternalLink className="w-3.5 h-3.5 ml-2" />
-                      </Button>
-                    </a>
-                  ) : null}
-
-                  <a
-                    href={`https://wa.me/237650921917?text=${encodeURIComponent(
-                      `Hello MANTECH Team, I am interested in applying for the job position: ${job.title} at ${org?.name} (ref: ${job.slug}).`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full"
-                  >
-                    <Button
-                      variant="outline"
-                      className="w-full border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-bold text-xs"
-                    >
-                      <WhatsAppIcon className="w-4 h-4 mr-2 text-[#25D366]" />
-                      Apply via WhatsApp Concierge
-                    </Button>
-                  </a>
+                  <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 p-3.5 text-xs text-slate-300 space-y-1">
+                    <p className="font-bold text-white flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                      Physical / Walk-in Application
+                    </p>
+                    <p className="text-slate-400 leading-relaxed">
+                      Location: <strong className="text-slate-200">{job.city || org?.city || "Cameroon"}</strong>. Bring your printed CV with your MANTECH Passport QR code.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>

@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { copyToClipboard } from "@/lib/clipboard";
 import { BoostListingModal } from "@/components/shared/boost-listing-modal";
 import { DownloadPostButton } from "@/components/shared/download-post-button";
+import { OpportunityQrModal } from "@/components/shared/opportunity-qr-modal";
 import { OrgLogo } from "@/components/shared/org-logo";
 const WHATSAPP_LINK = APP_CONFIG.support.whatsapp;
 import {
@@ -327,62 +328,22 @@ export default function InternshipDetailPage() {
     }
   };
 
-  const recordExternalRedirect = async () => {
-    if (!user || !opportunity) throw new Error('Sign in to record your application interest.');
-    const method = String(opportunity.applicationMethod || "").toUpperCase();
-    const response = await fetch("/api/applications", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        opportunityId: opportunity.id,
-        applicationMethod: method,
-      }),
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      throw new Error(data?.error || 'Could not record your interest. Please try again.');
-    }
-  };
-
-  const handleApplyExternal = async () => {
-    if (!user) {
-      router.push(`/sign-in?redirect_url=/internships/${slug}`);
-      return;
-    }
-    const url = opportunity?.applicationUrl || opportunity?.application_url;
+  const handleApplyExternal = () => {
+    const url = opportunity?.applicationUrl || opportunity?.application_url || organization?.website;
     if (!url) {
-      setErrorMessage("No application URL was provided for this posting.");
+      setErrorMessage("No external website URL was provided. You can apply in person using the employer's location and contact details below.");
       return;
     }
 
-    let destination: URL;
+    const normalized = url.startsWith("http://") || url.startsWith("https://") ? url : `https://${url}`;
     try {
-      destination = new URL(url);
-      if (destination.protocol !== 'https:' && destination.protocol !== 'http:') {
-        throw new Error('The application URL must use HTTP or HTTPS.');
+      const destination = new URL(normalized);
+      if (destination.protocol !== "https:" && destination.protocol !== "http:") {
+        throw new Error("The application URL must use HTTP or HTTPS.");
       }
+      window.open(destination.toString(), "_blank", "noopener,noreferrer");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'The application URL is invalid.');
-      return;
-    }
-
-    const popup = window.open('', '_blank');
-    if (!popup) {
-      setErrorMessage('Allow pop-ups for this site to continue to the application page.');
-      return;
-    }
-    popup.opener = null;
-    setSubmitting(true);
-    setErrorMessage(null);
-    try {
-      await recordExternalRedirect();
-      popup.location.replace(destination.toString());
-      setApplied(true);
-    } catch (error) {
-      popup.close();
-      setErrorMessage(error instanceof Error ? error.message : 'Could not record your application interest.');
-    } finally {
-      setSubmitting(false);
+      setErrorMessage(error instanceof Error ? error.message : "The application URL is invalid.");
     }
   };
 
@@ -493,6 +454,15 @@ export default function InternshipDetailPage() {
               <Share2 className="w-4 h-4" />
               <span>{copied ? "Copied!" : "Share"}</span>
             </Button>
+            {opportunity && (
+              <OpportunityQrModal
+                opportunitySlug={opportunity.slug || slug}
+                opportunityTitle={opportunity.title}
+                basePath="internships"
+                externalUrl={opportunity.applicationUrl || opportunity.application_url || organization?.website}
+                className="h-9 px-3 gap-1.5 text-xs border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-lg font-semibold"
+              />
+            )}
             {opportunity?.id && (
               <ReportButton
                 targetType="OPPORTUNITY"
@@ -756,174 +726,60 @@ export default function InternshipDetailPage() {
             </div>
           </div>
 
-          {/* Right Sidebar: Application Action & Organization Card */}
+          {/* Right Sidebar: How to Apply Directly & Organization Card */}
           <div className="space-y-6">
-            {/* Application Action Box (Method 1, 2, or 3 - SRS Section 8) */}
             <div className="bg-white border-2 border-blue-600/30 rounded-3xl p-6 shadow-lg shadow-blue-500/5 space-y-5 sticky top-32">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                  Recruitment Intake
+                  Direct Application Guide
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 font-heading">
-                  {appMethod === "MANTECH" && "Apply with Intern Passport"}
-                  {appMethod === "COMPANY_WEBSITE" &&
-                    "Company Portal Application"}
-                  {appMethod === "EXTERNAL" && "External Application Portal"}
+                  How to Apply Yourself
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  {appMethod === "MANTECH" &&
-                    "Your verified Intern Passport and uploaded CV will be submitted directly to the recruiter."}
-                  {appMethod === "COMPANY_WEBSITE" &&
-                    "This host enterprise manages applications on their official corporate recruitment website."}
-                  {appMethod === "EXTERNAL" &&
-                    "This host enterprise directs candidates to their external hiring system or university partner portal."}
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  MANTECH helps you discover verified opportunities. Apply directly on the employer&apos;s official website or visit their office in person.
                 </p>
               </div>
 
-              {applied ? (
-                <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-                  <div className="font-bold text-emerald-900 text-sm">
-                    Application Submitted!
+              <div className="space-y-3">
+                {errorMessage && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                    {errorMessage}
                   </div>
-                  <p className="text-xs text-emerald-700">
-                    Your Intern Passport has been received. You can track this
-                    in your dashboard.
+                )}
+
+                {(opportunity.applicationUrl || opportunity.application_url || organization?.website) && (
+                  <Button
+                    onClick={handleApplyExternal}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-5 text-sm gap-2"
+                  >
+                    <span>Apply on Official Website</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </Button>
+                )}
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs text-slate-700">
+                  <p className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    Physical / In-Person Application
                   </p>
-                  <Link href="/dashboard/intern" className="inline-block pt-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-emerald-300 text-emerald-800 text-xs"
-                    >
-                      View My Applications
-                    </Button>
-                  </Link>
+                  <p className="leading-relaxed">
+                    Location: <strong className="text-slate-900">{opportunity.city || "Cameroon"}</strong>
+                    {regionLabel ? `, ${regionLabel}` : ""}. Present your printed CV with your MANTECH Passport QR code for instant verification.
+                  </p>
                 </div>
-              ) : (
-                <div className="space-y-4">
-                  {/* Method 1: Apply Directly on MANTECH */}
-                  {appMethod === "MANTECH" && (
-                    <>
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-700">
-                          Cover Note / Personal Motivation (Optional)
-                        </label>
-                        <Textarea
-                          placeholder="Briefly state why your qualifications match this opportunity..."
-                          value={coverNote}
-                          onChange={(e) => setCoverNote(e.target.value)}
-                          className="text-xs min-h-[90px] border-slate-200"
-                        />
-                      </div>
 
-                      {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                          {errorMessage}
-                        </div>
-                      )}
-
-                      <Button
-                        onClick={handleApplyOnMantech}
-                        disabled={submitting}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-5 text-sm gap-2"
-                      >
-                        {submitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Submitting to Recruiter...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-4 h-4" />
-                            <span>Submit Application Now</span>
-                          </>
-                        )}
-                      </Button>
-
-                      {/* WhatsApp fallback: fastest, cheapest channel for Cameroon students */}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleWhatsAppApply}
-                        className="w-full border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold py-5 text-sm gap-2 hover:bg-emerald-100 hover:border-emerald-300"
-                      >
-                        <WhatsAppIcon className="w-4 h-4" />
-                        <span>Apply via WhatsApp instead</span>
-                      </Button>
-                      <p className="text-[11px] text-slate-400 text-center -mt-1">
-                        Prefer chat? Send this posting to our team on WhatsApp and
-                        we&apos;ll submit your Intern Passport for you.
-                      </p>
-
-                      <div className="flex items-center gap-2 text-[11px] text-slate-500 justify-center">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                        <span>Server-Authorized Zero-Trust Verification</span>
-                      </div>
-                    </>
-                  )}
-
-                  {/* Method 2: Apply on Company Website */}
-                  {appMethod === "COMPANY_WEBSITE" && (
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-2 p-3 rounded-xl bg-blue-50/60 border border-blue-200">
-                        <Globe className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                        <p className="text-[11px] text-blue-900 leading-snug">
-                          Redirects to the official company career site. Your
-                          visit and interest will be recorded for this
-                          recruiter&apos;s pipeline analytics.
-                        </p>
-                      </div>
-                      {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                          {errorMessage}
-                        </div>
-                      )}
-                      <Button
-                        onClick={handleApplyExternal}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-5 text-sm gap-2"
-                      >
-                        <span>Apply on Official Website</span>
-                        <ExternalLink className="w-4 h-4" />
-                      </Button>
-                      <p className="text-[11px] text-slate-400 text-center">
-                        You will be redirected to the enterprise application
-                        system.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Method 3: Apply Externally */}
-                  {appMethod === "EXTERNAL" && (
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50/60 border border-amber-200">
-                        <Globe className="w-4 h-4 text-amber-700 mt-0.5 flex-shrink-0" />
-                        <p className="text-[11px] text-amber-900 leading-snug">
-                          Redirects to an external partner hiring platform.
-                          MANTECH records the hand-off so recruiters can see
-                          every interested candidate across all channels.
-                        </p>
-                      </div>
-                      {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                          {errorMessage}
-                        </div>
-                      )}
-                      <Button
-                        onClick={handleApplyExternal}
-                        className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-5 text-sm gap-2"
-                      >
-                        <span>Apply Externally</span>
-                        <ExternalLink className="w-4 h-4" />
-                      </Button>
-                      <p className="text-[11px] text-slate-400 text-center">
-                        Official platform:{" "}
-                        {opportunity.externalPlatform || "Enterprise Portal"}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="w-full border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100 hover:text-blue-800 font-semibold py-5 text-sm gap-2"
+                >
+                  <Bookmark className={`w-4 h-4 ${isSaved ? "fill-blue-600 text-blue-600" : ""}`} />
+                  <span>{isSaved ? "Saved in Opportunity Tracker" : "Save to Opportunity Tracker"}</span>
+                </Button>
+              </div>
             </div>
 
             {/* Organization Profile Preview */}
