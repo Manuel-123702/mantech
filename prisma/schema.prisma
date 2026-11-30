@@ -610,6 +610,9 @@ model SavedOpportunity {
   opportunityId String
   opportunity   InternshipOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   savedAt       DateTime              @default(now())
+  /// Personal tracker status set by the candidate (not an ATS status)
+  /// Values: SAVED | APPLIED_ONLINE | APPLIED_IN_PERSON
+  userStatus    String                @default("SAVED")
 
   @@unique([userId, opportunityId])
 }

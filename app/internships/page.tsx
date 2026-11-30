@@ -646,6 +646,22 @@ export default function InternshipsPage() {
                             <Sparkles className="w-3 h-3 mr-1 text-amber-400" /> Featured Enterprise
                           </Badge>
                         ) : null}
+                        {(() => {
+                          if (!opp.deadline) return null;
+                          const msLeft = new Date(opp.deadline).getTime() - Date.now();
+                          const daysLeft = Math.ceil(msLeft / 86_400_000);
+                          if (daysLeft <= 0) return (
+                            <Badge className="bg-rose-500/15 text-rose-400 border-rose-500/30 text-[10px] px-2 py-0.5">
+                              Expired
+                            </Badge>
+                          );
+                          if (daysLeft <= 5) return (
+                            <Badge className="bg-amber-500/15 text-amber-300 border-amber-500/30 text-[10px] px-2 py-0.5 flex items-center gap-1 animate-pulse">
+                              <Clock className="w-3 h-3" /> Closing in {daysLeft}d
+                            </Badge>
+                          );
+                          return null;
+                        })()}
                       </div>
 
                       {/* Company Profile Row with Logo */}

@@ -153,6 +153,16 @@ const PHRASE_MAP_FR: Record<string, string> = {
   'View CV': 'Voir le CV',
   'Achievements & Certifications': 'Réalisations & Certifications',
   'Verified Experience': 'Expérience vérifiée',
+  'Talent Shortlist': 'Liste de talents',
+  'Shortlist': 'Présélectionner',
+  'Shortlisted': 'Présélectionné',
+  'Save to shortlist': 'Ajouter à la liste',
+  'Applied Online': 'Candidaté en ligne',
+  'Applied in Person': 'Candidaté en personne',
+  'Closing Soon': 'Se termine bientôt',
+  'Instant Matching Alerts': 'Alertes d’offres correspondantes',
+  'WhatsApp Instant Alerts': 'Alertes instantanées WhatsApp',
+  'Back to Candidate Directory': 'Retour à l’annuaire des candidats',
 
   // Admin Dashboard
   'Verification': 'Vérification',

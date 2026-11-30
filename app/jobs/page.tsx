@@ -339,12 +339,26 @@ export default function JobsPage() {
                           <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/30 text-[10px] px-2 py-0.5">
                             Expired
                           </Badge>
-                        ) : (
-                          <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] px-2 py-0.5 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            Active
-                          </Badge>
-                        )}
+                        ) : (() => {
+                          if (!job.expiryDate) return (
+                            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] px-2 py-0.5 flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Active
+                            </Badge>
+                          );
+                          const daysLeft = Math.ceil((new Date(job.expiryDate).getTime() - Date.now()) / 86_400_000);
+                          if (daysLeft <= 5 && daysLeft > 0) return (
+                            <Badge className="bg-amber-500/15 text-amber-300 border-amber-500/30 text-[10px] px-2 py-0.5 flex items-center gap-1 animate-pulse">
+                              <Clock className="w-3 h-3" /> Closing in {daysLeft}d
+                            </Badge>
+                          );
+                          return (
+                            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] px-2 py-0.5 flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Active
+                            </Badge>
+                          );
+                        })()}
                         <Badge className="bg-slate-800 text-slate-300 border-slate-700 text-[10px] uppercase font-mono">
                           {job.workMode || "ONSITE"}
                         </Badge>

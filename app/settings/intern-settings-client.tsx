@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Save, CheckCircle2, User as UserIcon, Download } from "lucide-react";
+import { Loader2, Save, CheckCircle2, User as UserIcon, Download, Bell, MapPin, Briefcase, MessageSquare } from "lucide-react";
+import { toast } from "sonner";
 
 export type InternSettingsMode = "profile" | "notifications";
 export type InternSettingsUser = {
@@ -527,111 +528,231 @@ function InternProfileForm({
   );
 }
 
-function InternNotificationsSection({ user }: { user: InternSettingsUser }) {
-  const items = [
-    {
-      id: "app_status",
-      label: "Application status updates",
-      defaultOn: true,
-      desc: "When your application moves to shortlist, interview, selected, or rejected.",
-    },
-    {
-      id: "interview",
-      label: "Interview invitations & reminders",
-      defaultOn: true,
-      desc: "Day-before and 1-hour reminders for scheduled interviews.",
-    },
-    {
-      id: "contact",
-      label: "Organization contact requests",
-      defaultOn: true,
-      desc: "When a recruiter or placement officer reaches out via MANTECH.",
-    },
-    {
-      id: "saved_alert",
-      label: "Saved opportunity alerts",
-      defaultOn: true,
-      desc: "Deadline reminders and status changes on postings you saved.",
-    },
-    {
-      id: "opportunity_match",
-      label: "New matching opportunities",
-      defaultOn: true,
-      desc: "Weekly digest of internships matching your field, specialization, and location.",
-    },
-    {
-      id: "onboarding",
-      label: "Placement & onboarding",
-      defaultOn: true,
-      desc: "Once you are selected: confirmation, start-date reminder, and completion celebration.",
-    },
-    {
-      id: "marketing",
-      label: "Platform updates & MANTECH news",
-      defaultOn: false,
-      desc: "Occasional product news, internship fairs, and service announcements.",
-    },
-  ];
+const CAMEROON_REGIONS = [
+  "Centre",
+  "Littoral",
+  "West",
+  "South-West",
+  "North-West",
+  "North",
+  "Far North",
+  "Adamawa",
+  "East",
+  "South",
+];
 
-  const [states, setStates] = useState<Record<string, boolean>>(
-    Object.fromEntries(items.map((i) => [i.id, i.defaultOn])),
-  );
+const WORK_MODE_OPTIONS = [
+  { value: "onsite", label: "On-site" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "remote", label: "Remote" },
+];
+
+function InternNotificationsSection({ user }: { user: InternSettingsUser }) {
+  const [loadingAlerts, setLoadingAlerts] = useState(true);
+  const [whatsappOptIn, setWhatsappOptIn] = useState(true);
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
+  const [selectedModes, setSelectedModes] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  // Load candidate alert preferences from API
+  useState(() => {
+    let cancelled = false;
+    async function loadAlerts() {
+      try {
+        const res = await fetch("/api/candidates/alerts");
+        if (!cancelled && res.ok) {
+          const data = await res.json();
+          const first = data.items?.[0];
+          if (first) {
+            setWhatsappOptIn(first.whatsappOptIn !== false);
+            setSelectedRegions(Array.isArray(first.regions) ? first.regions : []);
+            setSelectedModes(Array.isArray(first.workModes) ? first.workModes : []);
+          }
+        }
+      } catch {
+        // Fall back to defaults
+      } finally {
+        if (!cancelled) setLoadingAlerts(false);
+      }
+    }
+    loadAlerts();
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const toggleRegion = (region: string) => {
+    setSelectedRegions((prev) =>
+      prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]
+    );
+  };
+
+  const toggleMode = (mode: string) => {
+    setSelectedModes((prev) =>
+      prev.includes(mode) ? prev.filter((m) => m !== mode) : [...prev, mode]
+    );
+  };
+
   async function savePrefs() {
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 400));
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    try {
+      const res = await fetch("/api/candidates/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "subscribe",
+          data: {
+            categories: ["system", "contact", "shortlist"],
+            regions: selectedRegions,
+            cities: [],
+            workModes: selectedModes,
+            whatsappOptIn,
+          },
+        }),
+      });
+
+      if (res.ok) {
+        setSaved(true);
+        toast.success("Opportunity alert preferences saved!");
+        setTimeout(() => setSaved(false), 3000);
+      } else {
+        toast.error("Could not save preferences. Please try again.");
+      }
+    } catch {
+      toast.error("Network error. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {saved && (
-        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          Preferences saved.
+        <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-300">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+          Alert preferences saved successfully!
         </div>
       )}
-      <ul className="divide-y rounded-xl border min-w-0">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className="p-3.5 sm:p-4 flex items-start justify-between gap-3 min-w-0"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="font-medium text-slate-900 break-words">{item.label}</p>
-              <p className="text-sm text-slate-500 break-words">{item.desc}</p>
+
+      {/* Instant Matching Alerts Card */}
+      <div className="rounded-2xl border border-slate-700/80 bg-slate-900/80 p-5 sm:p-6 space-y-5">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400">
+            <Bell className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-white">Instant Matching Alerts</h3>
+            <p className="text-xs text-slate-400">
+              Get notified immediately when new verified opportunities are published that match your preferences.
+            </p>
+          </div>
+        </div>
+
+        {/* WhatsApp Instant Ping Toggle */}
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/20 p-4 flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm font-bold text-white">WhatsApp Instant Alerts</span>
+              <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px]">
+                Recommended
+              </Badge>
             </div>
-            <Switch
-              className="shrink-0"
-              checked={!!states[item.id]}
-              onCheckedChange={(v) =>
-                setStates((s) => ({ ...s, [item.id]: v }))
-              }
-            />
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-        <p className="text-xs text-slate-500 break-words">
-          Messages delivered via in-platform notification & email where
-          applicable.
-        </p>
-        <Button
-          onClick={savePrefs}
-          disabled={saving}
-          className="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
-        >
-          {saving ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="mr-2 h-4 w-4" />
-          )}
-          Save preferences
-        </Button>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Receive a direct WhatsApp ping with the link whenever an internship or job matching your criteria is published in Cameroon.
+            </p>
+          </div>
+          <Switch
+            checked={whatsappOptIn}
+            onCheckedChange={setWhatsappOptIn}
+            className="shrink-0"
+          />
+        </div>
+
+        {/* Preferred Regions Filter */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-blue-400" />
+              Alert Regions {selectedRegions.length > 0 ? `(${selectedRegions.length} selected)` : "(All Cameroon)"}
+            </label>
+            {selectedRegions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedRegions([])}
+                className="text-[11px] text-blue-400 hover:text-blue-300 underline"
+              >
+                Clear (match all)
+              </button>
+            )}
+          </div>
+          <p className="text-xs text-slate-400">
+            Select regions you want alerts for. If none are selected, you will be notified for any region in Cameroon.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {CAMEROON_REGIONS.map((reg) => {
+              const active = selectedRegions.includes(reg);
+              return (
+                <button
+                  key={reg}
+                  type="button"
+                  onClick={() => toggleRegion(reg)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                    active
+                      ? "bg-blue-600 text-white border-blue-500 shadow-sm"
+                      : "bg-slate-800/80 text-slate-300 border-slate-700/60 hover:bg-slate-700"
+                  }`}
+                >
+                  {reg}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Preferred Work Modes Filter */}
+        <div className="space-y-2">
+          <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <Briefcase className="w-3.5 h-3.5 text-blue-400" />
+            Work Modes {selectedModes.length > 0 ? `(${selectedModes.length} selected)` : "(Any mode)"}
+          </label>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {WORK_MODE_OPTIONS.map((m) => {
+              const active = selectedModes.includes(m.value);
+              return (
+                <button
+                  key={m.value}
+                  type="button"
+                  onClick={() => toggleMode(m.value)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                    active
+                      ? "bg-blue-600 text-white border-blue-500 shadow-sm"
+                      : "bg-slate-800/80 text-slate-300 border-slate-700/60 hover:bg-slate-700"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Save button */}
+        <div className="pt-2 flex justify-end">
+          <Button
+            onClick={savePrefs}
+            disabled={saving}
+            className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl px-5 py-2"
+          >
+            {saving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
+            Save Alert Preferences
+          </Button>
+        </div>
       </div>
     </div>
   );

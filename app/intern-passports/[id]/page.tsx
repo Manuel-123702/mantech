@@ -22,6 +22,7 @@ import { CvViewButton } from "@/components/shared/cv-viewer-modal";
 import { CandidateAvatar } from "@/components/shared/candidate-avatar";
 import { ShareButton } from "@/components/shared/share-button";
 import { ReportButton } from "@/components/shared/report-button";
+import { CandidateBookmarkButton } from "@/components/shared/candidate-bookmark-button";
 import { waSharePassportLink } from "@/lib/whatsapp";
 import type {
   PassportAchievement,
@@ -311,13 +312,21 @@ export default async function InternPassportDetailPage({
                   {passport?.passportNumber || "N/A"}
                 </div>
                 <div className="text-sm text-slate-400">Passport Number</div>
-                <ShareButton
-                  path={`/intern-passports/${id}`}
-                  title={`${profileUser.fullName} — Intern Passport on MANTECH Nexus`}
-                  text={`Meet ${profileUser.fullName} (${fieldOfStudy?.name || "intern"}) — view their verified Intern Passport on MANTECH Nexus.`}
-                  label="Share passport"
-                  className="mt-3"
-                />
+                <div className="mt-3 flex flex-col items-end gap-2">
+                  <CandidateBookmarkButton
+                    internProfileId={internProfileId}
+                    candidateName={profileUser.fullName}
+                    variant="button"
+                    className="w-full sm:w-auto"
+                  />
+                  <ShareButton
+                    path={`/intern-passports/${id}`}
+                    title={`${profileUser.fullName} — Intern Passport on MANTECH Nexus`}
+                    text={`Meet ${profileUser.fullName} (${fieldOfStudy?.name || "intern"}) — view their verified Intern Passport on MANTECH Nexus.`}
+                    label="Share passport"
+                    className="w-full sm:w-auto"
+                  />
+                </div>
                 <a
                   href={waSharePassportLink({
                     name: profileUser.fullName,

@@ -13,6 +13,7 @@ import {
   Building2,
   Calendar,
 } from 'lucide-react';
+import { OpportunityStatusSelector } from '@/components/intern/opportunity-status-selector';
 
 export const metadata = {
   title: 'Opportunity Tracker | MANTECH',
@@ -22,7 +23,7 @@ export const metadata = {
 export default async function OpportunityTrackerPage() {
   const user = await requireUser();
 
-  let saved: Array<{ savedAt: Date; opportunity: any }> = [];
+  let saved: Array<{ id: string; savedAt: Date; userStatus: string; opportunity: any }> = [];
   try {
     const savedRows = await prisma.savedOpportunity.findMany({
       where: { userId: user.id },
@@ -41,7 +42,12 @@ export default async function OpportunityTrackerPage() {
       : [];
     const oppMap = new Map(opps.map((o) => [o.id, o]));
     saved = savedRows
-      .map((r) => ({ savedAt: r.savedAt, opportunity: oppMap.get(r.opportunityId) }))
+      .map((r) => ({
+        id: r.id,
+        savedAt: r.savedAt,
+        userStatus: (r as any).userStatus ?? 'SAVED',
+        opportunity: oppMap.get(r.opportunityId),
+      }))
       .filter((r) => Boolean(r.opportunity));
   } catch {
     saved = [];
@@ -85,6 +91,8 @@ export default async function OpportunityTrackerPage() {
             const opp = s.opportunity;
             if (!opp) return null;
             const externalHref = opp.applicationUrl || opp.organization?.website || null;
+            const savedRowId = s.id;
+            const userStatus = s.userStatus as "SAVED" | "APPLIED_ONLINE" | "APPLIED_IN_PERSON";
             return (
               <div
                 key={opp.id}
@@ -164,6 +172,9 @@ export default async function OpportunityTrackerPage() {
                 <p className="mt-2 text-[10px] text-slate-500">
                   Saved {new Date(s.savedAt).toLocaleDateString()}
                 </p>
+                <div className="mt-2">
+                  <OpportunityStatusSelector savedRowId={savedRowId} initial={userStatus} />
+                </div>
               </div>
             );
           })}

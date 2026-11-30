@@ -17,7 +17,9 @@ import {
   ArrowUpDown,
   UserCheck,
   Database,
+  Bookmark,
 } from "lucide-react";
+import { CandidateBookmarkButton } from "@/components/shared/candidate-bookmark-button";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -495,14 +497,23 @@ export default async function InternPassportsPage(props: PageProps) {
                 </>
               )}
             </p>
-            {user.role === "ADMIN" && (
+            <div className="flex items-center gap-3">
               <Link
-                href="/dashboard/admin/interns"
-                className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 hover:underline"
+                href="/intern-passports/shortlist"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-950/30 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-900/40 hover:text-amber-200 transition"
               >
-                Open Admin · Interns &amp; Passports →
+                <Bookmark className="h-3.5 w-3.5 text-amber-400" />
+                <span>Talent Shortlist</span>
               </Link>
-            )}
+              {user.role === "ADMIN" && (
+                <Link
+                  href="/dashboard/admin/interns"
+                  className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 hover:underline"
+                >
+                  Admin Interns →
+                </Link>
+              )}
+            </div>
           </div>
 
           {/* Candidate grid / empty state */}
@@ -674,6 +685,11 @@ export default async function InternPassportsPage(props: PageProps) {
                         >
                           View Passport
                         </Link>
+                        <CandidateBookmarkButton
+                          internProfileId={intern.id}
+                          candidateName={fullName}
+                          variant="icon"
+                        />
                       </div>
                     </article>
                   );
