@@ -147,16 +147,16 @@ export default async function InternDashboardPage() {
   const savedOppIds = savedRows.map((r) => r.opportunityId);
   const savedOpps = savedOppIds.length
     ? await prisma.internshipOpportunity.findMany({
-        where: { id: { in: savedOppIds } },
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          city: true,
-          applicationUrl: true,
-          organization: { select: { name: true, website: true } },
-        },
-      })
+      where: { id: { in: savedOppIds } },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        city: true,
+        applicationUrl: true,
+        organization: { select: { name: true, website: true } },
+      },
+    })
     : [];
   const savedOppMap = new Map(savedOpps.map((o) => [o.id, o]));
   const savedItems = savedRows
@@ -334,32 +334,32 @@ export default async function InternDashboardPage() {
       </div>
 
       {(todo.length > 0 || unreadCount > 0) && (
-          <div className="rounded-3xl border border-blue-500/30 bg-blue-950/40 backdrop-blur-xl p-6 shadow-xl text-white">
-            <h2 className="flex items-center gap-2 text-base font-bold text-blue-300 font-heading">
-              <Sparkles className="h-4 w-4 text-blue-400" aria-hidden="true" />
-              Next actions
-            </h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {todo.length > 0 && (
-                <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
-                  <Circle className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                  <span className="font-bold text-white">Strengthen your profile:</span>
-                  <span className="text-slate-300">
-                    {todo.length} checklist item{todo.length === 1 ? '' : 's'} to improve employer visibility
-                  </span>
-                </li>
-              )}
-              {unreadCount > 0 && (
-                <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
-                  <Bell className="h-4 w-4 text-blue-400" aria-hidden="true" />
-                  <span className="font-bold text-white">
-                    {unreadCount} unread opportunity alert{unreadCount === 1 ? '' : 's'}
-                  </span>
-                </li>
-              )}
-            </ul>
-          </div>
-        )}
+        <div className="rounded-3xl border border-blue-500/30 bg-blue-950/40 backdrop-blur-xl p-6 shadow-xl text-white">
+          <h2 className="flex items-center gap-2 text-base font-bold text-blue-300 font-heading">
+            <Sparkles className="h-4 w-4 text-blue-400" aria-hidden="true" />
+            Next actions
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            {todo.length > 0 && (
+              <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <Circle className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                <span className="font-bold text-white">Strengthen your profile:</span>
+                <span className="text-slate-300">
+                  {todo.length} checklist item{todo.length === 1 ? '' : 's'} to improve employer visibility
+                </span>
+              </li>
+            )}
+            {unreadCount > 0 && (
+              <li className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <Bell className="h-4 w-4 text-blue-400" aria-hidden="true" />
+                <span className="font-bold text-white">
+                  {unreadCount} unread opportunity alert{unreadCount === 1 ? '' : 's'}
+                </span>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="rounded-3xl border border-slate-700/80 bg-slate-900/85 backdrop-blur-xl p-6 shadow-xl lg:col-span-2 text-white">
           <div className="flex flex-wrap items-center justify-between gap-2">

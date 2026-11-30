@@ -202,7 +202,7 @@ export default function InternshipDetailPage() {
         const data = await res.json();
         setErrorMessage(
           data.error ||
-            "Failed to submit application. Please verify your profile.",
+          "Failed to submit application. Please verify your profile.",
         );
       }
     } catch (e) {
@@ -298,14 +298,14 @@ export default function InternshipDetailPage() {
     try {
       const res = next
         ? await fetch("/api/candidates/saved", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ opportunityId: opportunity.id }),
-          })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ opportunityId: opportunity.id }),
+        })
         : await fetch(
-            `/api/candidates/saved?opportunityId=${encodeURIComponent(opportunity.id)}`,
-            { method: "DELETE" },
-          );
+          `/api/candidates/saved?opportunityId=${encodeURIComponent(opportunity.id)}`,
+          { method: "DELETE" },
+        );
 
       if (res.ok) {
         toast.success(next ? "Saved to your list." : "Removed from your list.");
@@ -385,8 +385,8 @@ export default function InternshipDetailPage() {
     []) as string[];
   const appMethod = String(
     opportunity.applicationMethod ||
-      opportunity.application_method ||
-      "MANTECH",
+    opportunity.application_method ||
+    "MANTECH",
   ).toUpperCase();
 
   // `field`, `specialization` and `region` arrive as nested Prisma relation
@@ -706,7 +706,7 @@ export default function InternshipDetailPage() {
                   <div className="text-xs text-slate-500 font-medium">
                     Application Method
                   </div>
-                  <div className="text-sm font-bold text-blue-700 mt-1 uppercase text-xs">
+                  <div className="text-sm font-bold text-blue-700 mt-1 uppercase">
                     {appMethod.replace("_", " ")}
                   </div>
                 </div>
@@ -714,11 +714,11 @@ export default function InternshipDetailPage() {
                   <div className="text-xs text-slate-500 font-medium">
                     Deadline
                   </div>
-                  <div className="text-sm font-bold text-slate-900 mt-1 font-mono text-xs">
+                  <div className="text-sm font-bold text-slate-900 mt-1 font-mono">
                     {opportunity.deadline
                       ? new Date(opportunity.deadline).toLocaleDateString(
-                          "en-GB",
-                        )
+                        "en-GB",
+                      )
                       : "Rolling Intake"}
                   </div>
                 </div>

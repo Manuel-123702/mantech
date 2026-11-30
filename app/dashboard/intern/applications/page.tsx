@@ -31,13 +31,13 @@ export default async function OpportunityTrackerPage() {
     const oppIds = savedRows.map((r) => r.opportunityId);
     const opps = oppIds.length
       ? await prisma.internshipOpportunity.findMany({
-          where: { id: { in: oppIds } },
-          include: {
-            organization: { select: { name: true, slug: true, website: true } },
-            field: { select: { name: true } },
-            region: { select: { name: true } },
-          },
-        })
+        where: { id: { in: oppIds } },
+        include: {
+          organization: { select: { name: true, slug: true, website: true } },
+          field: { select: { name: true } },
+          region: { select: { name: true } },
+        },
+      })
       : [];
     const oppMap = new Map(opps.map((o) => [o.id, o]));
     saved = savedRows
