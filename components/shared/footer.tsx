@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
 import { ArrowRight } from "lucide-react";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
+import { LangToggle } from "@/components/shared/lang-toggle";
 import { SubscriptionProcess } from "@/components/pricing/member-plan-section";
 import { APP_CONFIG } from "@/lib/config";
 
@@ -238,7 +239,7 @@ export function Footer() {
             <p>
               &copy; {new Date().getFullYear()} MANTECH Nexus Cameroon. All rights reserved.
             </p>
-            <div className="flex items-center gap-6 text-slate-300">
+            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-slate-300">
               <Link href="/privacy" className="hover:text-blue-400 transition-colors">
                 Privacy
               </Link>
@@ -257,6 +258,7 @@ export function Footer() {
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>Support Desk</span>
               </a>
+              <LangToggle />
             </div>
           </div>
         </div>

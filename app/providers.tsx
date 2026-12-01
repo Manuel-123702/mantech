@@ -30,6 +30,10 @@ const OfflineDetector = dynamic(
   () => import('@/components/shared/offline-detector').then((mod) => mod.OfflineDetector),
   { ssr: false }
 );
+const FloatingLangDock = dynamic(
+  () => import('@/components/shared/lang-toggle').then((mod) => mod.FloatingLangDock),
+  { ssr: false }
+);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -41,6 +45,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <Footer />
         <WhatsAppToastListener />
         <WhatsAppFloat />
+        <FloatingLangDock />
         <ScrollToTop />
         <PWAInstallPrompt />
         <OfflineDetector />

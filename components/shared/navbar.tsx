@@ -29,7 +29,6 @@ import {
   Plus,
 } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
-import { LangToggle } from '@/components/shared/lang-toggle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useClerk } from '@clerk/nextjs';
@@ -543,8 +542,6 @@ export function Navbar() {
               </Link>
             )}
 
-            <LangToggle className="hidden sm:inline-flex" />
-
             {/* Quick Post CTA — 100% Free */}
             <Link
               href="/post"
@@ -688,13 +685,6 @@ export function Navbar() {
               transition={{ duration: 0.2, ease: 'easeOut' }}
             >
               <div className="p-4 space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-800/80 sm:hidden">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Language
-                  </span>
-                  <LangToggle />
-                </div>
-
                 {/* Section 0: Jobs (Direct) */}
                 <div>
                   <Link
