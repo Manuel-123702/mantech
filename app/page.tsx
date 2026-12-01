@@ -987,7 +987,7 @@ export default function HomePage() {
                     <option value="all">All Regions</option>
                     {displayRegions.map((r) => (
                       <option key={r.id} value={r.name}>
-                        {r.name} ({r.capital})
+                        {r.name}
                       </option>
                     ))}
                   </select>
@@ -1584,7 +1584,7 @@ export default function HomePage() {
                       <Link href={svc.href}>
                         <Button
                           variant="outline"
-                          className="w-full text-xs border-white/20 text-black hover:bg-white/10"
+                          className="w-full text-xs border-slate-600 bg-slate-800/90 text-slate-100 hover:bg-slate-700 hover:text-white"
                         >
                           Explore Portal
                         </Button>

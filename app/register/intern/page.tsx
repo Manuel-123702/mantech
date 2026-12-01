@@ -361,7 +361,7 @@ export default function InternRegistrationPage() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-950/80 border border-emerald-500/30 text-emerald-300">
               <Sparkles className="w-3.5 h-3.5" /> Intern Passport Verified
             </span>
-            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-white">
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-cyan-300 via-emerald-200 to-teal-300 bg-clip-text text-transparent">
               Welcome, {successData.fullName}!
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -369,17 +369,17 @@ export default function InternRegistrationPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-800/80 p-5 text-left space-y-2">
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 text-left space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Digital Passport ID:</span>
+              <span className="text-xs text-sky-200">Digital Passport ID:</span>
               <span className="text-sm font-mono font-bold text-cyan-300">{successData.passportNumber}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Discipline:</span>
-              <span className="text-xs font-semibold text-white truncate max-w-[200px]">{successData.field}</span>
+              <span className="text-xs text-sky-200">Discipline:</span>
+              <span className="text-xs font-semibold text-emerald-300 truncate max-w-[200px]">{successData.field}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Readiness Score:</span>
+              <span className="text-xs text-sky-200">Readiness Score:</span>
               <span className="text-xs font-bold text-emerald-400">100% (CV &amp; Passport Ready)</span>
             </div>
           </div>
@@ -392,7 +392,7 @@ export default function InternRegistrationPage() {
               </Button>
             </Link>
             <Link href="/jobs" className="flex-1">
-              <Button variant="outline" className="w-full h-11 border-slate-700 bg-slate-800 text-xs font-bold">
+              <Button variant="outline" className="w-full h-11 border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 hover:text-white text-xs font-bold">
                 Browse Cameroon Jobs
               </Button>
             </Link>
@@ -415,10 +415,10 @@ export default function InternRegistrationPage() {
           <Link href="/" className="inline-block mb-3">
             <Logo size={120} />
           </Link>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-500/10 border border-blue-500/30 text-blue-300 mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-500/10 border border-blue-500/30 text-amber-300 mb-3">
             <Award className="w-3.5 h-3.5 text-cyan-400" /> Free Intern Passport Registration
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-cyan-300 via-sky-200 to-blue-300 bg-clip-text text-transparent">
             Complete Your Intern Profile
           </h1>
           <p className="text-slate-300 text-xs sm:text-sm mt-2 max-w-lg mx-auto">
@@ -464,8 +464,8 @@ export default function InternRegistrationPage() {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Step 01 / 04</span>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">Personal Contact Details</h2>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">Step 01 / 04</span>
+                <h2 className="text-xl sm:text-2xl font-bold text-cyan-300 mt-1">Personal Contact Details</h2>
                 <p className="text-xs text-slate-300 mt-1">
                   Provide your official name and direct phone number so verified recruiters can reach you.
                 </p>
@@ -473,7 +473,7 @@ export default function InternRegistrationPage() {
 
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="fullName" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="fullName" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Full Name <span className="text-red-400">*</span>
                   </Label>
                   <Input
@@ -481,12 +481,12 @@ export default function InternRegistrationPage() {
                     value={formData.fullName}
                     onChange={(e) => handleInputChange('fullName', e.target.value)}
                     placeholder="e.g. David Kamga"
-                    className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-400"
+                    className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="email" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="email" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Email Address <span className="text-red-400">*</span>
                   </Label>
                   <Input
@@ -495,12 +495,12 @@ export default function InternRegistrationPage() {
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
                     placeholder="your.email@example.com"
-                    className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-400"
+                    className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="phone" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="phone" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Phone Number (WhatsApp Preferred) <span className="text-red-400">*</span>
                   </Label>
                   <Input
@@ -509,7 +509,7 @@ export default function InternRegistrationPage() {
                     value={formData.phone}
                     onChange={(e) => handleInputChange('phone', e.target.value)}
                     placeholder="+237 671 234 567 or 671 234 567"
-                    className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-400"
+                    className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
                   />
                   <p className="text-[11px] text-slate-400 mt-1">
                     Direct WhatsApp notifications for job and interview alerts will be sent here.
@@ -534,8 +534,8 @@ export default function InternRegistrationPage() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Step 02 / 04</span>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">Education &amp; Professional Discipline</h2>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">Step 02 / 04</span>
+                <h2 className="text-xl sm:text-2xl font-bold text-cyan-300 mt-1">Education &amp; Professional Discipline</h2>
                 <p className="text-xs text-slate-300 mt-1">
                   Specify your qualification level and academic field to match relevant host openings.
                 </p>
@@ -544,7 +544,7 @@ export default function InternRegistrationPage() {
               <div className="space-y-4">
                 {/* Diploma/Qualification */}
                 <div>
-                  <Label htmlFor="qualification" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="qualification" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Diploma / Qualification <span className="text-red-400">*</span>
                   </Label>
                   <select
@@ -554,7 +554,7 @@ export default function InternRegistrationPage() {
                       handleInputChange('qualification', e.target.value);
                       if (e.target.value !== 'other') handleInputChange('qualificationOther', '');
                     }}
-                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="">Select your qualification</option>
                     <option value="HND">HND (Higher National Diploma / BTS)</option>
@@ -572,7 +572,7 @@ export default function InternRegistrationPage() {
                         value={formData.qualificationOther}
                         onChange={(e) => handleInputChange('qualificationOther', e.target.value)}
                         placeholder="Enter your specific qualification (e.g. DSEP, Professional Certificate)"
-                        className="h-10 bg-slate-800/80 border-slate-700 text-white text-xs"
+                        className="h-10 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 text-xs"
                       />
                     </div>
                   )}
@@ -580,7 +580,7 @@ export default function InternRegistrationPage() {
 
                 {/* Academic Level */}
                 <div>
-                  <Label htmlFor="academicLevel" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="academicLevel" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Academic Level <span className="text-red-400">*</span>
                   </Label>
                   <select
@@ -590,7 +590,7 @@ export default function InternRegistrationPage() {
                       handleInputChange('academicLevel', e.target.value);
                       if (e.target.value !== 'other') handleInputChange('academicLevelOther', '');
                     }}
-                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="">Select your academic level</option>
                     <option value="Undergraduate">Undergraduate (Current Student)</option>
@@ -603,7 +603,7 @@ export default function InternRegistrationPage() {
 
                 {/* Institution */}
                 <div>
-                  <Label htmlFor="institution" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="institution" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     University / Higher Institute <span className="text-red-400">*</span>
                   </Label>
                   <Input
@@ -611,13 +611,13 @@ export default function InternRegistrationPage() {
                     value={formData.institution}
                     onChange={(e) => handleInputChange('institution', e.target.value)}
                     placeholder="e.g. University of Yaoundé I, University of Buea, ENSPY, IUC"
-                    className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-400"
+                    className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
                   />
                 </div>
 
                 {/* Professional Field */}
                 <div>
-                  <Label htmlFor="fieldOfStudy" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="fieldOfStudy" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Professional Field <span className="text-red-400">*</span>
                   </Label>
                   <select
@@ -628,7 +628,7 @@ export default function InternRegistrationPage() {
                       handleInputChange('specialization', '');
                       if (e.target.value !== 'other') handleInputChange('fieldOfStudyOther', '');
                     }}
-                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="">Select your professional field</option>
                     {availableFields.map((f) => (
@@ -646,7 +646,7 @@ export default function InternRegistrationPage() {
                         value={formData.fieldOfStudyOther}
                         onChange={(e) => handleInputChange('fieldOfStudyOther', e.target.value)}
                         placeholder="Enter your professional field"
-                        className="h-10 bg-slate-800/80 border-slate-700 text-white text-xs"
+                        className="h-10 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 text-xs"
                       />
                     </div>
                   )}
@@ -654,7 +654,7 @@ export default function InternRegistrationPage() {
 
                 {/* Specialization (Dynamic from selected field) */}
                 <div>
-                  <Label htmlFor="specialization" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="specialization" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Specialization
                   </Label>
                   <select
@@ -664,7 +664,7 @@ export default function InternRegistrationPage() {
                       handleInputChange('specialization', e.target.value);
                       if (e.target.value !== 'other') handleInputChange('specializationOther', '');
                     }}
-                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="">Select specialization</option>
                     {selectedFieldObj?.specializations?.map((s) => (
@@ -682,7 +682,7 @@ export default function InternRegistrationPage() {
                         value={formData.specializationOther}
                         onChange={(e) => handleInputChange('specializationOther', e.target.value)}
                         placeholder="Enter your specialization"
-                        className="h-10 bg-slate-800/80 border-slate-700 text-white text-xs"
+                        className="h-10 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 text-xs"
                       />
                     </div>
                   )}
@@ -691,7 +691,7 @@ export default function InternRegistrationPage() {
                 {/* Start & End Year with validation */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="educationStartYear" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                    <Label htmlFor="educationStartYear" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                       Start Year <span className="text-red-400">*</span>
                     </Label>
                     <Input
@@ -702,12 +702,12 @@ export default function InternRegistrationPage() {
                       placeholder="2020"
                       min="1990"
                       max={currentYear}
-                      className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white text-xs"
+                      className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 text-xs"
                     />
                   </div>
 
                   <div>
-                    <Label htmlFor="educationEndYear" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                    <Label htmlFor="educationEndYear" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                       End Year {!formData.isCurrentEducation && <span className="text-red-400">*</span>}
                     </Label>
                     <Input
@@ -719,7 +719,7 @@ export default function InternRegistrationPage() {
                       min={formData.educationStartYear || '1990'}
                       max={currentYear + 6}
                       disabled={formData.isCurrentEducation}
-                      className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white text-xs disabled:opacity-50"
+                      className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 text-xs disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -745,8 +745,8 @@ export default function InternRegistrationPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Step 03 / 04</span>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">Location &amp; Skills</h2>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">Step 03 / 04</span>
+                <h2 className="text-xl sm:text-2xl font-bold text-cyan-300 mt-1">Location &amp; Skills</h2>
                 <p className="text-xs text-slate-300 mt-1">
                   Tell us where you are based and the technical skills you bring.
                 </p>
@@ -755,7 +755,7 @@ export default function InternRegistrationPage() {
               <div className="space-y-4">
                 {/* Region */}
                 <div>
-                  <Label htmlFor="region" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="region" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Region <span className="text-red-400">*</span>
                   </Label>
                   <select
@@ -765,12 +765,12 @@ export default function InternRegistrationPage() {
                       handleInputChange('region', e.target.value);
                       if (e.target.value !== 'other') handleInputChange('regionOther', '');
                     }}
-                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="">Select your region</option>
                     {availableRegions.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.name} ({r.capital})
+                        {r.name}
                       </option>
                     ))}
                     <option value="other">Other</option>
@@ -779,7 +779,7 @@ export default function InternRegistrationPage() {
 
                 {/* City */}
                 <div>
-                  <Label htmlFor="city" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="city" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     City / Town <span className="text-red-400">*</span>
                   </Label>
                   <Input
@@ -787,20 +787,20 @@ export default function InternRegistrationPage() {
                     value={formData.city}
                     onChange={(e) => handleInputChange('city', e.target.value)}
                     placeholder="e.g. Douala, Yaoundé, Buea, Bamenda, Bafoussam"
-                    className="mt-1.5 h-11 bg-slate-800/80 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-400"
+                    className="mt-1.5 h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
                   />
                 </div>
 
                 {/* Work Mode */}
                 <div>
-                  <Label htmlFor="preferredWorkMode" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="preferredWorkMode" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Preferred Work Mode
                   </Label>
                   <select
                     id="preferredWorkMode"
                     value={formData.preferredWorkMode}
                     onChange={(e) => handleInputChange('preferredWorkMode', e.target.value)}
-                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="ONSITE">On-Site (At Company Office)</option>
                     <option value="HYBRID">Hybrid (Flexible Office &amp; Remote)</option>
@@ -810,7 +810,7 @@ export default function InternRegistrationPage() {
 
                 {/* Skills tags */}
                 <div>
-                  <Label htmlFor="skillInput" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="skillInput" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Skills &amp; Technologies <span className="text-red-400">*</span>
                   </Label>
                   <div className="flex gap-2 mt-1.5">
@@ -825,7 +825,7 @@ export default function InternRegistrationPage() {
                         }
                       }}
                       placeholder="Type a skill and press Enter (e.g. React, Financial Modeling, AutoCAD)"
-                      className="h-11 bg-slate-800/80 border-slate-700 text-white text-xs placeholder-slate-500 focus:border-cyan-400"
+                      className="h-11 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium text-xs placeholder-slate-500 focus:border-cyan-400"
                     />
                     <Button
                       type="button"
@@ -841,13 +841,13 @@ export default function InternRegistrationPage() {
                       {formData.skills.map((skill) => (
                         <span
                           key={skill}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-950/80 border border-blue-500/40 text-blue-200"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/75 border border-emerald-500/40 text-emerald-300"
                         >
                           {skill}
                           <button
                             type="button"
                             onClick={() => handleSkillRemove(skill)}
-                            className="text-slate-400 hover:text-red-400 text-xs ml-0.5"
+                            className="text-emerald-400/80 hover:text-rose-400 text-xs ml-0.5"
                           >
                             ×
                           </button>
@@ -864,8 +864,8 @@ export default function InternRegistrationPage() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Step 04 / 04</span>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">CV &amp; Professional Photo</h2>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">Step 04 / 04</span>
+                <h2 className="text-xl sm:text-2xl font-bold text-cyan-300 mt-1">CV &amp; Professional Photo</h2>
                 <p className="text-xs text-slate-300 mt-1">
                   Upload your CV document and official portrait to complete your Intern Passport.
                 </p>
@@ -874,10 +874,10 @@ export default function InternRegistrationPage() {
               <div className="space-y-5">
                 {/* CV Upload */}
                 <div id="cv-upload">
-                  <Label htmlFor="cv" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="cv" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Digital CV (PDF Document) <span className="text-red-400">*</span>
                   </Label>
-                  <div className="mt-1.5 border-2 border-dashed border-slate-700 hover:border-blue-400 rounded-2xl p-6 text-center transition-colors bg-slate-800/40">
+                  <div className="mt-1.5 border-2 border-dashed border-slate-700 hover:border-cyan-400 rounded-2xl p-6 text-center transition-colors bg-slate-950/60">
                     <input
                       id="cv"
                       type="file"
@@ -887,7 +887,7 @@ export default function InternRegistrationPage() {
                     />
                     <label htmlFor="cv" className="cursor-pointer block">
                       <Upload className="w-8 h-8 mx-auto mb-2 text-cyan-400" />
-                      <p className="text-xs font-bold text-white">
+                      <p className={`text-xs font-bold ${cvFile ? 'text-emerald-300' : 'text-sky-200'}`}>
                         {cvFile ? cvFile.name : 'Click to select PDF CV document'}
                       </p>
                       <p className="text-[11px] text-slate-400 mt-1">PDF document up to 8MB</p>
@@ -897,10 +897,10 @@ export default function InternRegistrationPage() {
 
                 {/* Photo Upload */}
                 <div id="photo-upload">
-                  <Label htmlFor="photo" className="text-xs font-semibold text-slate-200 uppercase tracking-wide">
+                  <Label htmlFor="photo" className="text-xs font-semibold text-sky-200 uppercase tracking-wide">
                     Professional Portrait Photo <span className="text-red-400">*</span>
                   </Label>
-                  <div className="mt-1.5 border-2 border-dashed border-slate-700 hover:border-cyan-400 rounded-2xl p-6 text-center transition-colors bg-slate-800/40">
+                  <div className="mt-1.5 border-2 border-dashed border-slate-700 hover:border-cyan-400 rounded-2xl p-6 text-center transition-colors bg-slate-950/60">
                     <input
                       id="photo"
                       type="file"
@@ -910,7 +910,7 @@ export default function InternRegistrationPage() {
                     />
                     <label htmlFor="photo" className="cursor-pointer block">
                       <GraduationCap className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
-                      <p className="text-xs font-bold text-white">
+                      <p className={`text-xs font-bold ${photoFile ? 'text-emerald-300' : 'text-sky-200'}`}>
                         {photoFile ? photoFile.name : 'Click to select profile portrait'}
                       </p>
                       <p className="text-[11px] text-slate-400 mt-1">JPG, PNG or WebP up to 4MB</p>
@@ -941,7 +941,7 @@ export default function InternRegistrationPage() {
                 variant="outline"
                 onClick={handleBack}
                 disabled={loading}
-                className="border-slate-700 bg-slate-800 text-xs font-bold"
+                className="border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 hover:text-white text-xs font-bold px-5 rounded-xl"
               >
                 Previous Step
               </Button>

@@ -321,7 +321,7 @@ export default function InternshipsPage() {
                 <option value="all">All Regions</option>
                 {regions.map((r) => (
                   <option key={r.id} value={r.name}>
-                    {r.name} ({r.capital})
+                    {r.name}
                   </option>
                 ))}
               </select>

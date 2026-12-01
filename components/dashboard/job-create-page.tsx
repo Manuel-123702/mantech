@@ -146,7 +146,7 @@ export default function JobCreatePage({ backHref }: { backHref: string }) {
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 mb-2">
           <Briefcase className="w-3.5 h-3.5" /> Permanent &amp; Contract Employment
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white font-heading tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-cyan-300 via-sky-200 to-blue-300 bg-clip-text text-transparent font-heading tracking-tight">
           Create Job Posting
         </h1>
         <p className="text-slate-300 text-sm mt-1.5 leading-relaxed">
@@ -301,19 +301,19 @@ export default function JobCreatePage({ backHref }: { backHref: string }) {
           {/* Region & City */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="regionId" className="text-xs font-semibold text-slate-200 uppercase tracking-wide block mb-1.5">
+              <Label htmlFor="regionId" className="text-xs font-semibold text-sky-200 uppercase tracking-wide block mb-1.5">
                 Region <span className="text-red-400">*</span>
               </Label>
               <select
                 id="regionId"
                 value={formData.regionId}
                 onChange={(e) => setFormData({ ...formData, regionId: e.target.value })}
-                className="w-full h-11 rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                className="w-full h-11 rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 text-xs text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:outline-none focus:border-cyan-400"
               >
                 <option value="">Select region</option>
                 {availableRegions.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name} ({r.capital})
+                    {r.name}
                   </option>
                 ))}
               </select>
@@ -530,7 +530,7 @@ export default function JobCreatePage({ backHref }: { backHref: string }) {
               variant="outline"
               onClick={() => router.push(backHref)}
               disabled={loading}
-              className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-bold"
+              className="border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700 hover:text-white text-xs font-bold"
             >
               Cancel
             </Button>

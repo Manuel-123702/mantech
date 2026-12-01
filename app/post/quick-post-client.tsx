@@ -407,7 +407,7 @@ export function QuickPostClient() {
                 <Sparkles className="h-4 w-4 text-cyan-400" />
                 <span>Zero Login Required · 100% Free Public Posting</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white font-heading">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent font-heading">
                 Publish a Job or Internship
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
@@ -550,7 +550,7 @@ export function QuickPostClient() {
                   {/* Optional Quick Fields for Flyer */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div className="space-y-1.5">
-                      <Label htmlFor="flyerCompany" className="text-xs font-semibold text-slate-300">
+                      <Label htmlFor="flyerCompany" className="text-xs font-semibold text-sky-200">
                         Company / Employer Name (Optional)
                       </Label>
                       <Input
@@ -558,11 +558,11 @@ export function QuickPostClient() {
                         placeholder="e.g. MTN, Boutique Chic, Cabinet…"
                         value={formCompany}
                         onChange={(e) => setFormCompany(e.target.value)}
-                        className="bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 text-xs rounded-xl"
+                        className="bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder:text-slate-500 text-xs rounded-xl focus:border-cyan-400"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="flyerPhone" className="text-xs font-semibold text-slate-300">
+                      <Label htmlFor="flyerPhone" className="text-xs font-semibold text-sky-200">
                         WhatsApp Contact Phone (Optional)
                       </Label>
                       <Input
@@ -570,7 +570,7 @@ export function QuickPostClient() {
                         placeholder="+237 6xx xx xx xx"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
-                        className="bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 text-xs rounded-xl"
+                        className="bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder:text-slate-500 text-xs rounded-xl focus:border-cyan-400"
                       />
                     </div>
                   </div>
@@ -584,16 +584,16 @@ export function QuickPostClient() {
                 <div className="space-y-5">
                   {/* Company / Institute Name (REQUIRED) */}
                   <div className="space-y-2">
-                    <Label htmlFor="formCompany" className="text-xs font-bold text-white flex items-center justify-between">
+                    <Label htmlFor="formCompany" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                       <span>Company / Employer / Institute Name *:</span>
-                      <span className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Required</span>
+                      <span className="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">Required</span>
                     </Label>
                     <Input
                       id="formCompany"
                       value={formCompany}
                       onChange={(e) => setFormCompany(e.target.value)}
                       placeholder="e.g. MTN Cameroon, Université de Douala, Boutique Modern, Orange, Cabinet Médical..."
-                      className="bg-slate-950 border-emerald-500/50 focus:border-emerald-400 text-white text-xs h-12 rounded-xl placeholder-slate-500"
+                      className="bg-slate-950 border-emerald-500/50 focus:border-emerald-400 text-emerald-300 font-medium text-xs h-12 rounded-xl placeholder-slate-500"
                       required
                     />
                     <p className="text-[11px] text-slate-400">
@@ -650,24 +650,24 @@ export function QuickPostClient() {
 
                   {/* Position Title (OPTIONAL) */}
                   <div className="space-y-2">
-                    <Label htmlFor="formTitle" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                    <Label htmlFor="formTitle" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                       <span>Position / Role Title (Optional):</span>
-                      <span className="text-[10px] text-slate-500 font-normal">Auto-generated if left blank</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Auto-generated if left blank</span>
                     </Label>
                     <Input
                       id="formTitle"
                       value={formTitle}
                       onChange={(e) => setFormTitle(e.target.value)}
                       placeholder={`e.g. ${postType === 'internship' ? 'Stagiaire Informatique, Assistant Comptable' : 'Commercial Terrain, Caissière, Développeur'}`}
-                      className="bg-slate-950 border-slate-800 text-white text-xs h-11 rounded-xl placeholder-slate-600"
+                      className="bg-slate-950 border-slate-700 text-emerald-300 font-medium text-xs h-11 rounded-xl placeholder-slate-500"
                     />
                   </div>
 
                   {/* Big Paste Announcement / Description Area (OPTIONAL) */}
                   <div className="space-y-2">
-                    <Label htmlFor="formText" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                    <Label htmlFor="formText" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                       <span>Announcement Message / WhatsApp Forward / Requirements (Optional):</span>
-                      <span className="text-[10px] text-slate-500 font-normal">Paste text or type requirements</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Paste text or type requirements</span>
                     </Label>
                     <Textarea
                       id="formText"
@@ -675,22 +675,22 @@ export function QuickPostClient() {
                       value={formText}
                       onChange={(e) => setFormText(e.target.value)}
                       placeholder="Paste your WhatsApp broadcast message, job description, or requirements here..."
-                      className="bg-slate-950 border-slate-800 text-white text-xs leading-relaxed rounded-xl placeholder-slate-600"
+                      className="bg-slate-950 border-slate-700 text-emerald-300 font-medium text-xs leading-relaxed rounded-xl placeholder-slate-500"
                     />
                   </div>
 
                   {/* City & WhatsApp Phone (OPTIONAL) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="formCity" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                      <Label htmlFor="formCity" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                         <span>City / Location:</span>
-                        <span className="text-[10px] text-slate-500 font-normal">Optional</span>
+                        <span className="text-[10px] text-slate-400 font-normal">Optional</span>
                       </Label>
                       <select
                         id="formCity"
                         value={formCity}
                         onChange={(e) => setFormCity(e.target.value)}
-                        className="w-full h-11 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full h-11 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 text-xs px-3 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       >
                         {CAMEROON_CITIES.map((c) => (
                           <option key={c} value={c}>{c}</option>
@@ -699,16 +699,16 @@ export function QuickPostClient() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="formPhone" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                      <Label htmlFor="formPhone" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                         <span>WhatsApp / Contact Phone:</span>
-                        <span className="text-[10px] text-slate-500 font-normal">Optional</span>
+                        <span className="text-[10px] text-slate-400 font-normal">Optional</span>
                       </Label>
                       <Input
                         id="formPhone"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
                         placeholder="+237 6XXXXXXXX"
-                        className="bg-slate-950 border-slate-800 text-white text-xs h-11 rounded-xl placeholder-slate-600"
+                        className="bg-slate-950 border-slate-700 text-emerald-300 font-medium text-xs h-11 rounded-xl placeholder-slate-500"
                       />
                     </div>
                   </div>
@@ -716,15 +716,15 @@ export function QuickPostClient() {
                   {/* Work Mode & Compensation (OPTIONAL) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="formWorkMode" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                      <Label htmlFor="formWorkMode" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                         <span>Work Mode:</span>
-                        <span className="text-[10px] text-slate-500 font-normal">Optional</span>
+                        <span className="text-[10px] text-slate-400 font-normal">Optional</span>
                       </Label>
                       <select
                         id="formWorkMode"
                         value={formWorkMode}
                         onChange={(e) => setFormWorkMode(e.target.value)}
-                        className="w-full h-11 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs px-3"
+                        className="w-full h-11 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 text-xs px-3"
                       >
                         {WORK_MODES.map((wm) => (
                           <option key={wm.id} value={wm.id}>{wm.label}</option>
@@ -733,9 +733,9 @@ export function QuickPostClient() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="formSalary" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                      <Label htmlFor="formSalary" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                         <span>{postType === 'internship' ? 'Monthly Stipend (XAF):' : 'Salary (XAF):'}</span>
-                        <span className="text-[10px] text-slate-500 font-normal">Optional</span>
+                        <span className="text-[10px] text-slate-400 font-normal">Optional</span>
                       </Label>
                       <Input
                         id="formSalary"
@@ -743,23 +743,23 @@ export function QuickPostClient() {
                         value={formSalaryMin}
                         onChange={(e) => setFormSalaryMin(e.target.value)}
                         placeholder="e.g. 50000, 150000"
-                        className="bg-slate-950 border-slate-800 text-white text-xs h-11 rounded-xl placeholder-slate-600"
+                        className="bg-slate-950 border-slate-700 text-emerald-300 font-medium text-xs h-11 rounded-xl placeholder-slate-500"
                       />
                     </div>
                   </div>
 
                   {/* Skills (OPTIONAL) */}
                   <div className="space-y-2">
-                    <Label htmlFor="formSkills" className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                    <Label htmlFor="formSkills" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                       <span>Key Skills or Tags:</span>
-                      <span className="text-[10px] text-slate-500 font-normal">Optional</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Optional</span>
                     </Label>
                     <Input
                       id="formSkills"
                       value={formSkills}
                       onChange={(e) => setFormSkills(e.target.value)}
                       placeholder="e.g. Vente, Comptabilité, Excel, React, Permis B (comma separated)"
-                      className="bg-slate-950 border-slate-800 text-white text-xs h-11 rounded-xl placeholder-slate-600"
+                      className="bg-slate-950 border-slate-700 text-emerald-300 font-medium text-xs h-11 rounded-xl placeholder-slate-500"
                     />
                   </div>
                 </div>
@@ -771,7 +771,7 @@ export function QuickPostClient() {
               {mode === 'link' && (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="linkUrl" className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <Label htmlFor="linkUrl" className="text-xs font-bold text-sky-200 flex items-center gap-1.5">
                       <ExternalLink className="w-4 h-4 text-blue-400" />
                       <span>Official Careers Portal or Application URL:</span>
                     </Label>
@@ -781,7 +781,7 @@ export function QuickPostClient() {
                       value={externalUrl}
                       onChange={(e) => setExternalUrl(e.target.value)}
                       placeholder="https://company.com/careers/job-123 or https://linkedin.com/jobs/..."
-                      className="bg-slate-950 border-slate-800 text-white text-xs h-11 rounded-xl"
+                      className="bg-slate-950 border-slate-700 text-emerald-300 font-medium text-xs h-11 rounded-xl"
                       required
                     />
                     <p className="text-[11px] text-slate-400">
@@ -791,12 +791,12 @@ export function QuickPostClient() {
 
                   {/* Opportunity Details (REQUIRED per user instructions) */}
                   <div className="space-y-2">
-                    <Label htmlFor="linkDetails" className="text-xs font-bold text-white flex items-center justify-between">
+                    <Label htmlFor="linkDetails" className="text-xs font-bold text-sky-200 flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
                         <FileText className="w-4 h-4 text-cyan-400" />
                         <span>Opportunity Details &amp; Requirements *:</span>
                       </span>
-                      <span className="text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">Required</span>
+                      <span className="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">Required</span>
                     </Label>
                     <Textarea
                       id="linkDetails"
@@ -804,7 +804,7 @@ export function QuickPostClient() {
                       value={linkDetails}
                       onChange={(e) => setLinkDetails(e.target.value)}
                       placeholder="Give clear details about this link: role responsibilities, qualifications, deadline, who can apply, and instructions. Candidates read this before opening the external portal."
-                      className="bg-slate-950 border-cyan-500/50 focus:border-cyan-400 text-white text-xs leading-relaxed rounded-xl placeholder-slate-500"
+                      className="bg-slate-950 border-cyan-500/50 focus:border-cyan-400 text-emerald-300 font-medium text-xs leading-relaxed rounded-xl placeholder-slate-500"
                       required
                     />
                     <p className="text-[11px] text-slate-400">
@@ -815,7 +815,7 @@ export function QuickPostClient() {
                   {/* Quick Fields for Link: Title & WhatsApp Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                     <div className="space-y-1.5">
-                      <Label htmlFor="linkTitle" className="text-xs font-semibold text-slate-300">
+                      <Label htmlFor="linkTitle" className="text-xs font-semibold text-sky-200">
                         Position / Role Title (Optional)
                       </Label>
                       <Input
@@ -823,11 +823,11 @@ export function QuickPostClient() {
                         placeholder="e.g. Senior Data Analyst, Mécanicien…"
                         value={formTitle}
                         onChange={(e) => setFormTitle(e.target.value)}
-                        className="bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 text-xs rounded-xl"
+                        className="bg-slate-950 border-slate-700 text-emerald-300 font-medium placeholder:text-slate-500 text-xs rounded-xl"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="linkPhone" className="text-xs font-semibold text-slate-300">
+                      <Label htmlFor="linkPhone" className="text-xs font-semibold text-sky-200">
                         WhatsApp Contact Phone (Optional)
                       </Label>
                       <Input
@@ -835,7 +835,7 @@ export function QuickPostClient() {
                         placeholder="+237 6xx xx xx xx"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
-                        className="bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 text-xs rounded-xl"
+                        className="bg-slate-950 border-slate-700 text-emerald-300 font-medium placeholder:text-slate-500 text-xs rounded-xl"
                       />
                     </div>
                   </div>

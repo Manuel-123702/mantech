@@ -257,7 +257,7 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-white font-heading">
+          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-300 via-sky-200 to-blue-300 bg-clip-text text-transparent font-heading">
             Edit Candidate Profile
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
@@ -291,7 +291,7 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 1. Profile Photo Section */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Profile Photo</h2>
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Profile Photo</h2>
         <div className="flex flex-wrap items-center gap-5">
           <CandidateAvatar
             src={form.avatarUrl}
@@ -339,40 +339,40 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 2. Personal Information */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Personal Information</h2>
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Personal Information</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="fullName" className="text-xs text-slate-300">Full Name</Label>
+            <Label htmlFor="fullName" className="text-xs font-semibold text-sky-200">Full Name</Label>
             <Input
               id="fullName"
               value={form.fullName}
               onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
               required
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white placeholder-slate-400"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
             />
           </div>
           <div>
-            <Label htmlFor="email" className="text-xs text-slate-300">Email Address</Label>
+            <Label htmlFor="email" className="text-xs font-semibold text-sky-200">Email Address</Label>
             <Input
               id="email"
               value={initialData.email}
               disabled
-              className="mt-1.5 bg-slate-800/50 border-slate-700 text-slate-400"
+              className="mt-1.5 bg-slate-950/50 border-slate-700 text-slate-400"
             />
           </div>
           <div>
-            <Label htmlFor="phone" className="text-xs text-slate-300">Phone Number</Label>
+            <Label htmlFor="phone" className="text-xs font-semibold text-sky-200">Phone Number</Label>
             <Input
               id="phone"
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
               required
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white placeholder-slate-400"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
             />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 mt-auto">
+          <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3 mt-auto">
             <div>
-              <p className="text-xs font-semibold text-white">Show Phone Publicly</p>
+              <p className="text-xs font-semibold text-sky-200">Show Phone Publicly</p>
               <p className="text-[11px] text-slate-400">Visible to verified recruiters</p>
             </div>
             <Switch
@@ -385,45 +385,45 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 3. Academic & Professional Background */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Education &amp; Field</h2>
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Education &amp; Field</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="qualification" className="text-xs text-slate-300">Diploma / Qualification</Label>
+            <Label htmlFor="qualification" className="text-xs font-semibold text-sky-200">Diploma / Qualification</Label>
             <Input
               id="qualification"
               value={form.qualification}
               onChange={(e) => setForm((p) => ({ ...p, qualification: e.target.value }))}
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium focus:border-cyan-400"
             />
           </div>
           <div>
-            <Label htmlFor="academicLevel" className="text-xs text-slate-300">Academic Level</Label>
+            <Label htmlFor="academicLevel" className="text-xs font-semibold text-sky-200">Academic Level</Label>
             <Input
               id="academicLevel"
               value={form.academicLevel}
               onChange={(e) => setForm((p) => ({ ...p, academicLevel: e.target.value }))}
               placeholder="e.g. Bachelor / HND / Master"
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
             />
           </div>
           <div className="sm:col-span-2">
-            <Label htmlFor="institution" className="text-xs text-slate-300">University / Institution</Label>
+            <Label htmlFor="institution" className="text-xs font-semibold text-sky-200">University / Institution</Label>
             <Input
               id="institution"
               value={form.institution}
               onChange={(e) => setForm((p) => ({ ...p, institution: e.target.value }))}
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium focus:border-cyan-400"
             />
           </div>
           <div>
-            <Label htmlFor="fieldOfStudy" className="text-xs text-slate-300">Professional Field</Label>
+            <Label htmlFor="fieldOfStudy" className="text-xs font-semibold text-sky-200">Professional Field</Label>
             <select
               id="fieldOfStudy"
               value={form.fieldOfStudy}
               onChange={(e) =>
                 setForm((p) => ({ ...p, fieldOfStudy: e.target.value, specialization: '' }))
               }
-              className="mt-1.5 w-full h-10 rounded-md bg-slate-800 border border-slate-700 px-3 text-sm text-white"
+              className="mt-1.5 w-full h-10 rounded-md bg-slate-950/90 border border-slate-700 px-3 text-sm text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:border-cyan-400 focus:outline-none"
             >
               <option value="">Select field</option>
               {availableFields.map((f) => (
@@ -434,13 +434,13 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
             </select>
           </div>
           <div>
-            <Label htmlFor="specialization" className="text-xs text-slate-300">Specialization</Label>
+            <Label htmlFor="specialization" className="text-xs font-semibold text-sky-200">Specialization</Label>
             {selectedFieldObj?.specializations && selectedFieldObj.specializations.length > 0 ? (
               <select
                 id="specialization"
                 value={form.specialization}
                 onChange={(e) => setForm((p) => ({ ...p, specialization: e.target.value }))}
-                className="mt-1.5 w-full h-10 rounded-md bg-slate-800 border border-slate-700 px-3 text-sm text-white"
+                className="mt-1.5 w-full h-10 rounded-md bg-slate-950/90 border border-slate-700 px-3 text-sm text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:border-cyan-400 focus:outline-none"
               >
                 <option value="">Select specialization</option>
                 {selectedFieldObj.specializations.map((sp: any) => (
@@ -455,7 +455,7 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
                 value={form.specialization}
                 onChange={(e) => setForm((p) => ({ ...p, specialization: e.target.value }))}
                 placeholder="Specialization"
-                className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+                className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
               />
             )}
           </div>
@@ -464,15 +464,15 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 4. Location & Work Preferences */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Location &amp; Preferences</h2>
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Location &amp; Preferences</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="regionId" className="text-xs text-slate-300">Cameroon Region</Label>
+            <Label htmlFor="regionId" className="text-xs font-semibold text-sky-200">Cameroon Region</Label>
             <select
               id="regionId"
               value={form.regionId}
               onChange={(e) => setForm((p) => ({ ...p, regionId: e.target.value }))}
-              className="mt-1.5 w-full h-10 rounded-md bg-slate-800 border border-slate-700 px-3 text-sm text-white"
+              className="mt-1.5 w-full h-10 rounded-md bg-slate-950/90 border border-slate-700 px-3 text-sm text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:border-cyan-400 focus:outline-none"
             >
               <option value="">Select region</option>
               {availableRegions.map((r) => (
@@ -483,22 +483,22 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
             </select>
           </div>
           <div>
-            <Label htmlFor="city" className="text-xs text-slate-300">City</Label>
+            <Label htmlFor="city" className="text-xs font-semibold text-sky-200">City</Label>
             <Input
               id="city"
               value={form.city}
               onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
               placeholder="Douala, Yaoundé, Buea..."
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
             />
           </div>
           <div>
-            <Label htmlFor="preferredWorkMode" className="text-xs text-slate-300">Work Mode</Label>
+            <Label htmlFor="preferredWorkMode" className="text-xs font-semibold text-sky-200">Work Mode</Label>
             <select
               id="preferredWorkMode"
               value={form.preferredWorkMode}
               onChange={(e) => setForm((p) => ({ ...p, preferredWorkMode: e.target.value }))}
-              className="mt-1.5 w-full h-10 rounded-md bg-slate-800 border border-slate-700 px-3 text-sm text-white"
+              className="mt-1.5 w-full h-10 rounded-md bg-slate-950/90 border border-slate-700 px-3 text-sm text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:border-cyan-400 focus:outline-none"
             >
               <option value="ONSITE">On-Site</option>
               <option value="HYBRID">Hybrid</option>
@@ -506,12 +506,12 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
             </select>
           </div>
           <div>
-            <Label htmlFor="availability" className="text-xs text-slate-300">Availability</Label>
+            <Label htmlFor="availability" className="text-xs font-semibold text-sky-200">Availability</Label>
             <select
               id="availability"
               value={form.availability}
               onChange={(e) => setForm((p) => ({ ...p, availability: e.target.value }))}
-              className="mt-1.5 w-full h-10 rounded-md bg-slate-800 border border-slate-700 px-3 text-sm text-white"
+              className="mt-1.5 w-full h-10 rounded-md bg-slate-950/90 border border-slate-700 px-3 text-sm text-emerald-300 font-medium [&_option]:bg-slate-900 [&_option]:text-slate-100 focus:border-cyan-400 focus:outline-none"
             >
               <option value="IMMEDIATELY">Immediately</option>
               <option value="WITHIN_1_MONTH">Within 1 Month</option>
@@ -525,7 +525,7 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 5. Skills */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Skills</h2>
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Skills</h2>
         <div className="flex gap-2">
           <Input
             value={form.skillInput}
@@ -537,7 +537,7 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
               }
             }}
             placeholder="Add a skill (e.g. React, Accounting, AutoCAD)"
-            className="bg-slate-800 border-slate-700 text-white placeholder-slate-400"
+            className="bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
           />
           <Button
             type="button"
@@ -553,13 +553,13 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
             {form.skills.map((skill) => (
               <span
                 key={skill}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-950/80 border border-blue-500/40 text-blue-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/75 border border-emerald-500/40 text-emerald-300"
               >
                 <span>{skill}</span>
                 <button
                   type="button"
                   onClick={() => removeSkill(skill)}
-                  className="hover:text-rose-400 transition-colors"
+                  className="text-emerald-400/80 hover:text-rose-400 transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -571,40 +571,40 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 6. Professional Headline, Bio & Career Goals */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Professional Summary</h2>
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Professional Summary</h2>
         <div className="space-y-4">
           <div>
-            <Label htmlFor="headline" className="text-xs text-slate-300">Passport Headline</Label>
+            <Label htmlFor="headline" className="text-xs font-semibold text-sky-200">Passport Headline</Label>
             <Input
               id="headline"
               value={form.headline}
               onChange={(e) => setForm((p) => ({ ...p, headline: e.target.value }))}
               placeholder="e.g. Software Engineering Graduate | Fullstack Developer"
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium placeholder-slate-500 focus:border-cyan-400"
             />
           </div>
           <div>
-            <Label htmlFor="targetRole" className="text-xs text-slate-300">Target Role</Label>
+            <Label htmlFor="targetRole" className="text-xs font-semibold text-sky-200">Target Role</Label>
             <Input
               id="targetRole"
               value={form.targetRole}
               onChange={(e) => setForm((p) => ({ ...p, targetRole: e.target.value }))}
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium focus:border-cyan-400"
             />
           </div>
           <div>
-            <Label htmlFor="bio" className="text-xs text-slate-300">Professional Summary / Bio</Label>
+            <Label htmlFor="bio" className="text-xs font-semibold text-sky-200">Professional Summary / Bio</Label>
             <Textarea
               id="bio"
               rows={4}
               value={form.bio}
               onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))}
-              className="mt-1.5 bg-slate-800 border-slate-700 text-white"
+              className="mt-1.5 bg-slate-950/90 border-slate-700 text-emerald-300 font-medium focus:border-cyan-400"
             />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3">
             <div>
-              <p className="text-xs font-semibold text-white">Allow Recruiter Discovery</p>
+              <p className="text-xs font-semibold text-sky-200">Allow Recruiter Discovery</p>
               <p className="text-[11px] text-slate-400">Show your Passport in the Talent Directory</p>
             </div>
             <Switch
@@ -617,12 +617,12 @@ export function EditPassportForm({ initialData }: EditPassportFormProps) {
 
       {/* 7. CV Upload */}
       <div className="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-5 space-y-4">
-        <h2 className="text-base font-bold text-white font-heading">Curriculum Vitae (PDF)</h2>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+        <h2 className="text-base font-bold text-cyan-300 font-heading">Curriculum Vitae (PDF)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-950/70 p-4">
           <div className="flex items-center gap-3 min-w-0">
             <FileText className="h-5 w-5 text-blue-400 shrink-0" />
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-semibold text-white truncate">
+              <p className={`text-xs sm:text-sm font-semibold truncate ${form.cvFileName ? 'text-emerald-300' : 'text-slate-300'}`}>
                 {form.cvFileName || 'No CV uploaded yet'}
               </p>
               {form.cvFileSize > 0 && (

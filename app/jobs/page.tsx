@@ -306,7 +306,7 @@ export default function JobsPage() {
             <p className="text-slate-400 text-xs mb-5">
               Try adjusting your search keywords or switching availability to view past/expired positions.
             </p>
-            <Button variant="outline" size="sm" onClick={clearFilters} className="text-xs bg-white/50 border-slate-700">
+            <Button variant="outline" size="sm" onClick={clearFilters} className="text-xs bg-slate-800 text-slate-100 border-slate-600 hover:bg-slate-700 hover:text-white">
               Clear All Filters
             </Button>
           </div>
