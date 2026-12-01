@@ -381,9 +381,29 @@
     }
 
     .tip-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-family: monospace;
-      color: var(--cyan);
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 6px;
+      padding: 1px 6px;
       font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .tip-code:hover {
+      background: rgba(6, 182, 212, 0.24);
+      border-color: rgba(103, 232, 249, 0.7);
+      color: #ffffff;
+    }
+
+    .tip-code:active {
+      transform: scale(0.96);
     }
 
     /* Mini Signal Runner Game section */
@@ -528,13 +548,13 @@
         <div class="tips-grid">
           <div class="tip-box">
             <div class="tip-title">MTN Cameroon</div>
-            <div>Check bundle: <span class="tip-code">*123*1#</span></div>
-            <div>MoMo recharge: <span class="tip-code">*126#</span></div>
+            <div><span data-i18n-tip="checkBundle">Check bundle:</span> <a href="tel:*123*1%23" class="tip-code" title="Dial *123*1#">📞 *123*1#</a></div>
+            <div><span data-i18n-tip="momoRecharge">MoMo recharge:</span> <a href="tel:*126%23" class="tip-code" title="Dial *126#">📞 *126#</a></div>
           </div>
           <div class="tip-box">
             <div class="tip-title">Orange Cameroun</div>
-            <div>Check data: <span class="tip-code">*148#</span></div>
-            <div>OM recharge: <span class="tip-code">*150#</span></div>
+            <div><span data-i18n-tip="checkData">Check data:</span> <a href="tel:*148%23" class="tip-code" title="Dial *148#">📞 *148#</a></div>
+            <div><span data-i18n-tip="omRecharge">OM recharge:</span> <a href="tel:*150%23" class="tip-code" title="Dial *150#">📞 *150#</a></div>
           </div>
           <div class="tip-box">
             <div class="tip-title">CAMTEL Blue</div>
@@ -562,6 +582,77 @@
   </div>
 
   <script>
+    // 0. PERSISTED LANGUAGE (EN / FR) FOR INSTALLED PWA
+    var LANG = 'en';
+    try {
+      var lsLang = localStorage.getItem('mantech-lang');
+      if (lsLang === 'fr' || lsLang === 'en') {
+        LANG = lsLang;
+      } else {
+        var cm = document.cookie.match(/(?:^|;\s*)mantech-lang=(en|fr)/);
+        if (cm && (cm[1] === 'fr' || cm[1] === 'en')) LANG = cm[1];
+      }
+    } catch (e) {}
+
+    var FR_OFFLINE = {
+      title: 'Hors ligne · Radar de connexion — MANTECH Nexus',
+      statusLost: 'Connexion perdue · Mode en direct requis',
+      statusRestored: '⚡ Connexion rétablie ! Reconnexion dans 2s...',
+      statusPinging: 'Vérification des serveurs MANTECH...',
+      heading: 'Vous êtes actuellement hors ligne',
+      lead: 'MANTECH Nexus fonctionne en direct pour garantir la véracité des offres, la messagerie recruteur en temps réel et le suivi vérifié au Cameroun.',
+      diagEngine: 'Moteur',
+      diagOnlineFirst: 'En ligne',
+      diagStatus: 'Statut',
+      diagOffline: 'Hors ligne',
+      diagOnline: 'En ligne',
+      diagSync: 'Sync auto',
+      diagListening: 'À l’écoute...',
+      retryBtn: 'Tester la connexion & Reconnecter',
+      reconnectingBtn: 'Redirection vers la plateforme...',
+      scanningBtn: 'Analyse du signal...',
+      retryAgainBtn: 'Réessayer la connexion',
+      tipsBtn: 'Assistance Données Mobiles Cameroun',
+      ussdTitle: 'Raccourcis USSD rapides :',
+      checkBundle: 'Forfait :',
+      momoRecharge: 'Recharge MoMo :',
+      checkData: 'Données :',
+      omRecharge: 'Recharge OM :',
+      gameBtn: '🎮 Jouer à Signal Runner en attendant',
+      gameHint: 'Touchez l’écran ou appuyez sur Espace pour sauter',
+    };
+
+    if (LANG === 'fr') {
+      document.documentElement.lang = 'fr';
+      document.title = FR_OFFLINE.title;
+      document.getElementById('status-text').innerText = FR_OFFLINE.statusLost;
+      var h1 = document.querySelector('h1');
+      if (h1) h1.innerText = FR_OFFLINE.heading;
+      var lead = document.querySelector('.lead-text');
+      if (lead) lead.innerText = FR_OFFLINE.lead;
+      var labels = document.querySelectorAll('.diag-label');
+      var vals = document.querySelectorAll('.diag-value');
+      if (labels[0]) labels[0].innerText = FR_OFFLINE.diagEngine;
+      if (vals[0]) vals[0].innerText = FR_OFFLINE.diagOnlineFirst;
+      if (labels[1]) labels[1].innerText = FR_OFFLINE.diagStatus;
+      if (vals[1]) vals[1].innerText = FR_OFFLINE.diagOffline;
+      if (labels[2]) labels[2].innerText = FR_OFFLINE.diagSync;
+      if (vals[2]) vals[2].innerText = FR_OFFLINE.diagListening;
+      document.getElementById('retry-btn-label').innerText = FR_OFFLINE.retryBtn;
+      var secBtn = document.querySelector('.btn-secondary span');
+      if (secBtn) secBtn.innerText = FR_OFFLINE.tipsBtn;
+      var ussd = document.querySelector('#tips-container strong');
+      if (ussd) ussd.innerText = FR_OFFLINE.ussdTitle;
+      document.querySelectorAll('[data-i18n-tip]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n-tip');
+        if (k && FR_OFFLINE[k]) el.innerText = FR_OFFLINE[k];
+      });
+      var gBtn = document.querySelector('.game-toggle-btn');
+      if (gBtn) gBtn.innerText = FR_OFFLINE.gameBtn;
+      var gHint = document.querySelector('#game-wrap p');
+      if (gHint) gHint.innerText = FR_OFFLINE.gameHint;
+    }
+
     // 1. LIVE RECONNECT LISTENER & AUTO-RELOAD
     var isChecking = false;
 
@@ -572,10 +663,10 @@
       var btnLabel = document.getElementById('retry-btn-label');
 
       badge.className = 'live-status online';
-      text.innerText = '⚡ Connection Restored! Reconnecting in 2s...';
-      diag.innerText = 'Online';
+      text.innerText = LANG === 'fr' ? FR_OFFLINE.statusRestored : '⚡ Connection Restored! Reconnecting in 2s...';
+      diag.innerText = LANG === 'fr' ? FR_OFFLINE.diagOnline : 'Online';
       diag.style.color = '#34d399';
-      btnLabel.innerText = 'Redirecting to Live Platform...';
+      btnLabel.innerText = LANG === 'fr' ? FR_OFFLINE.reconnectingBtn : 'Redirecting to Live Platform...';
 
       setTimeout(function () {
         window.location.reload();
@@ -587,8 +678,8 @@
       var text = document.getElementById('status-text');
       var diag = document.getElementById('diag-state');
       badge.className = 'live-status';
-      text.innerText = 'Connection Lost · Live Mode Required';
-      diag.innerText = 'Offline';
+      text.innerText = LANG === 'fr' ? FR_OFFLINE.statusLost : 'Connection Lost · Live Mode Required';
+      diag.innerText = LANG === 'fr' ? FR_OFFLINE.diagOffline : 'Offline';
       diag.style.color = '#f87171';
     }
 
@@ -623,8 +714,8 @@
       var text = document.getElementById('status-text');
 
       badge.className = 'live-status reconnecting';
-      text.innerText = 'Pinging MANTECH Servers...';
-      btnLabel.innerText = 'Scanning signal...';
+      text.innerText = LANG === 'fr' ? FR_OFFLINE.statusPinging : 'Pinging MANTECH Servers...';
+      btnLabel.innerText = LANG === 'fr' ? FR_OFFLINE.scanningBtn : 'Scanning signal...';
 
       fetch('/favicon.ico?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
         .then(function (res) {
@@ -637,7 +728,7 @@
         .catch(function () {
           setTimeout(function () {
             handleOffline();
-            btnLabel.innerText = 'Retry Connection';
+            btnLabel.innerText = LANG === 'fr' ? FR_OFFLINE.retryAgainBtn : 'Retry Connection';
           }, 800);
         });
     }

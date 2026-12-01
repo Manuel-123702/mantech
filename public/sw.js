@@ -3,8 +3,8 @@
 // - If the user loses network connection (offline), a creative, innovative
 //   diagnostic offline page is presented with auto-reconnection detection.
 
-const CACHE_NAME = 'mantech-nexus-v5';
-const STATIC_CACHE_NAME = 'mantech-static-v5';
+const CACHE_NAME = 'mantech-nexus-v6';
+const STATIC_CACHE_NAME = 'mantech-static-v6';
 const OFFLINE_URL = '/offline.html';
 
 const CORE_ASSETS = [
