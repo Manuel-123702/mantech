@@ -75,7 +75,7 @@ const registrationSchema = z.object({
     .optional(),
   isPhonePublic: z.boolean().optional(),
   isCvSearchable: z.boolean().optional(),
-  cvUrl: z.string().url(),
+  cvUrl: z.string().min(1),
   cvFileKey: z.string().min(1),
   cvFileName: z.string(),
   cvFileSize: z.number(),
@@ -87,17 +87,20 @@ export async function POST(request: Request) {
     const body = await request.json();
     const validatedData = registrationSchema.parse(body);
 
-    const authUser = await syncDbUser();
+    // Resolve auth + field + region + specialization in parallel to minimize DB round-trips
+    const [authUser, field, region, specialization] = await Promise.all([
+      syncDbUser(),
+      prisma.field.findUnique({ where: { id: validatedData.fieldOfStudy } }),
+      prisma.region.findUnique({ where: { id: validatedData.region } }),
+      validatedData.specialization
+        ? prisma.specialization.findFirst({ where: { name: validatedData.specialization } })
+        : Promise.resolve(null),
+    ]);
+
     let effectiveUserId: string;
 
     if (authUser) {
       effectiveUserId = authUser.id;
-      if (authUser.role !== 'INTERN') {
-        await prisma.user.update({
-          where: { id: authUser.id },
-          data: { role: 'INTERN' },
-        });
-      }
     } else {
       // Allow seamless registration with or without prior sign-in
       const guestClerkId = `guest_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -128,16 +131,6 @@ export async function POST(request: Request) {
       }, { status: 200 });
     }
 
-    // Get or create field
-    const field = await prisma.field.findUnique({
-      where: { id: validatedData.fieldOfStudy },
-    });
-
-    // Get or create region
-    const region = await prisma.region.findUnique({
-      where: { id: validatedData.region },
-    });
-
     // Create intern profile
     const internProfile = await prisma.internProfile.create({
       data: {
@@ -148,9 +141,7 @@ export async function POST(request: Request) {
         academicLevel: validatedData.academicLevel,
         institution: validatedData.institution,
         fieldOfStudyId: field?.id,
-        specializationId: validatedData.specialization ? (await prisma.specialization.findFirst({
-          where: { name: validatedData.specialization },
-        }))?.id : undefined,
+        specializationId: specialization?.id,
         regionId: region?.id,
         city: validatedData.city,
         preferredWorkMode: validatedData.preferredWorkMode,
@@ -164,88 +155,122 @@ export async function POST(request: Request) {
       },
     });
 
-    // Create passport
+    // Create passport + batch insert skills, education, user update, CV metadata & notification in parallel
     const passportNumber = `MN-${region?.code || 'CM'}-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-    
-    const passport = await prisma.internPassport.create({
-      data: {
-        internProfileId: internProfile.id,
-        passportNumber,
-        headline: validatedData.headline,
-        // The headline doubles as the professional summary when the intern did
-        // not write a separate one, so a completed registration reaches a full
-        // readiness score instead of stalling at 90%.
-        summary: validatedData.summary || validatedData.headline || null,
-        isVerified: false,
-      },
-    });
 
-    // SRS §7 — persist any experience / achievements the intern entered so the
-    // Passport shows real history instead of an empty-state placeholder.
-    for (const exp of validatedData.experiences ?? []) {
-      await prisma.passportExperience.create({
-        data: {
-          passportId: passport.id,
-          companyName: exp.companyName,
-          roleTitle: exp.roleTitle,
-          durationMonths: exp.durationMonths,
-          location: exp.location,
-        },
-      });
-    }
-    for (const ach of validatedData.achievements ?? []) {
-      const issueDate = new Date(ach.issueDate);
-      await prisma.passportAchievement.create({
-        data: {
-          passportId: passport.id,
-          title: ach.title,
-          category: ach.category,
-          issuer: ach.issuer,
-          issueDate: Number.isNaN(issueDate.getTime()) ? new Date() : issueDate,
-          description: ach.description ?? null,
-        },
-      });
-    }
+    const uniqueSkills = Array.from(
+      new Set(validatedData.skills.map((s) => s.trim()).filter(Boolean))
+    );
 
-    // Create education record
-    await prisma.education.create({
-      data: {
-        internProfileId: internProfile.id,
-        institution: validatedData.institution,
-        qualification: validatedData.qualification,
-        field: field?.name || '',
-        startYear: parseInt(validatedData.educationStartYear),
-        endYear: validatedData.educationEndYear ? parseInt(validatedData.educationEndYear) : null,
-        isCurrent: validatedData.isCurrentEducation || false,
-      },
-    });
-
-    // Add skills
-    for (const skillName of validatedData.skills) {
-      const skill = await prisma.skill.upsert({
-        where: { name: skillName },
-        update: {},
-        create: {
-          name: skillName,
-          slug: skillName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          category: 'General',
-        },
-      });
-
-      await prisma.internProfileSkill.create({
+    const [passport, existingSkills] = await Promise.all([
+      prisma.internPassport.create({
         data: {
           internProfileId: internProfile.id,
-          skillId: skill.id,
-          proficiency: 'intermediate',
+          passportNumber,
+          headline: validatedData.headline,
+          summary: validatedData.summary || validatedData.headline || null,
+          isVerified: false,
         },
+      }),
+      uniqueSkills.length > 0
+        ? prisma.skill.findMany({ where: { name: { in: uniqueSkills } } })
+        : Promise.resolve([]),
+    ]);
+
+    // Batch-create any missing skills once, then link all skills in one batch
+    const existingNames = new Set(existingSkills.map((s) => s.name));
+    const missingSkills = uniqueSkills.filter((name) => !existingNames.has(name));
+
+    let resolvedSkills = existingSkills;
+    if (missingSkills.length > 0) {
+      await prisma.skill.createMany({
+        data: missingSkills.map((name) => ({
+          name,
+          slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skill'}-${Math.random().toString(36).slice(2, 6)}`,
+          category: 'General',
+        })),
+        skipDuplicates: true,
+      });
+      resolvedSkills = await prisma.skill.findMany({
+        where: { name: { in: uniqueSkills } },
       });
     }
 
-    // Update user role and avatar
-    await prisma.user.update({
-      where: { id: effectiveUserId },
-      data: { fullName: validatedData.fullName, avatarUrl: validatedData.photoUrl || undefined },
+    const experiencesData = (validatedData.experiences ?? []).map((exp) => ({
+      passportId: passport.id,
+      companyName: exp.companyName,
+      roleTitle: exp.roleTitle,
+      durationMonths: exp.durationMonths,
+      location: exp.location,
+    }));
+
+    const achievementsData = (validatedData.achievements ?? []).map((ach) => {
+      const issueDate = new Date(ach.issueDate);
+      return {
+        passportId: passport.id,
+        title: ach.title,
+        category: ach.category,
+        issuer: ach.issuer,
+        issueDate: Number.isNaN(issueDate.getTime()) ? new Date() : issueDate,
+        description: ach.description ?? null,
+      };
     });
+
+    await Promise.all([
+      experiencesData.length > 0
+        ? prisma.passportExperience.createMany({ data: experiencesData })
+        : Promise.resolve(),
+      achievementsData.length > 0
+        ? prisma.passportAchievement.createMany({ data: achievementsData })
+        : Promise.resolve(),
+      prisma.education.create({
+        data: {
+          internProfileId: internProfile.id,
+          institution: validatedData.institution,
+          qualification: validatedData.qualification,
+          field: field?.name || '',
+          startYear: parseInt(validatedData.educationStartYear),
+          endYear: validatedData.educationEndYear ? parseInt(validatedData.educationEndYear) : null,
+          isCurrent: validatedData.isCurrentEducation || false,
+        },
+      }),
+      resolvedSkills.length > 0
+        ? prisma.internProfileSkill.createMany({
+            data: resolvedSkills.map((skill) => ({
+              internProfileId: internProfile.id,
+              skillId: skill.id,
+              proficiency: 'intermediate',
+            })),
+            skipDuplicates: true,
+          })
+        : Promise.resolve(),
+      prisma.user.update({
+        where: { id: effectiveUserId },
+        data: {
+          role: 'INTERN',
+          fullName: validatedData.fullName,
+          avatarUrl: validatedData.photoUrl || undefined,
+        },
+      }),
+      prisma.cVFileMetadata.create({
+        data: {
+          internProfileId: internProfile.id,
+          fileKey: validatedData.cvFileKey,
+          fileName: validatedData.cvFileName,
+          fileUrl: validatedData.cvUrl,
+          fileSize: validatedData.cvFileSize,
+          mimeType: 'application/pdf',
+          isSecure: true,
+        },
+      }),
+      notifyUser({
+        userId: effectiveUserId,
+        title: 'Your Intern Passport is ready',
+        message: 'Your profile is now available for verified organizations to discover. You can update your details and privacy settings at any time.',
+        category: 'account',
+        link: '/dashboard/intern/passport',
+      }),
+    ]);
 
     // Mirror to registered candidates fallback catalog for high-reliability live showcase
     try {
@@ -292,27 +317,6 @@ export async function POST(request: Request) {
     } catch (mirrorErr) {
       console.warn('[register] Mirroring candidate to verified-candidates.json skipped:', mirrorErr);
     }
-
-    // Create CV file metadata
-    await prisma.cVFileMetadata.create({
-      data: {
-        internProfileId: internProfile.id,
-        fileKey: validatedData.cvFileKey,
-        fileName: validatedData.cvFileName,
-        fileUrl: validatedData.cvUrl,
-        fileSize: validatedData.cvFileSize,
-        mimeType: 'application/pdf',
-        isSecure: true,
-      },
-    });
-
-    await notifyUser({
-      userId: effectiveUserId,
-      title: 'Your Intern Passport is ready',
-      message: 'Your profile is now available for verified organizations to discover. You can update your details and privacy settings at any time.',
-      category: 'account',
-      link: '/dashboard/intern/passport',
-    });
 
     return NextResponse.json({ 
       success: true, 

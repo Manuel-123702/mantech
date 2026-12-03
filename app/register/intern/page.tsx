@@ -28,15 +28,33 @@ import {
 import { useTaxonomy } from '@/lib/use-taxonomy';
 import { APP_CONFIG } from '@/lib/config';
 
+type CvUploadResult = {
+  cvUrl: string;
+  cvFileKey: string;
+  cvFileName: string;
+  cvFileSize: number;
+};
+
+type PhotoUploadResult = {
+  photoUrl: string;
+};
+
 export default function InternRegistrationPage() {
   const router = useRouter();
   const { user } = useUser();
   const { fields: dbFields, regions: dbRegions } = useTaxonomy();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [submitStage, setSubmitStage] = useState('Generating Passport...');
   const [error, setError] = useState<string | null>(null);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [cvUploadStatus, setCvUploadStatus] = useState<'idle' | 'uploading' | 'ready' | 'error'>('idle');
+  const [photoUploadStatus, setPhotoUploadStatus] = useState<'idle' | 'uploading' | 'ready' | 'error'>('idle');
+  const cvUploadPromiseRef = useRef<Promise<CvUploadResult> | null>(null);
+  const photoUploadPromiseRef = useRef<Promise<PhotoUploadResult> | null>(null);
+  const cvSeqRef = useRef(0);
+  const photoSeqRef = useRef(0);
   const [isSuccess, setIsSuccess] = useState(false);
   const [successData, setSuccessData] = useState<{
     passportNumber?: string;
@@ -246,6 +264,77 @@ export default function InternRegistrationPage() {
     }
   };
 
+  const startCvUpload = (file: File): Promise<CvUploadResult> => {
+    const seq = ++cvSeqRef.current;
+    setCvUploadStatus('uploading');
+    const promise = (async () => {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/interns/upload-cv', { method: 'POST', body: fd });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || 'Failed uploading CV document. Please verify file is a valid PDF under 8MB.');
+      }
+      const data = await res.json();
+      if (cvSeqRef.current === seq) setCvUploadStatus('ready');
+      return {
+        cvUrl: data.cvUrl,
+        cvFileKey: data.cvFileKey,
+        cvFileName: data.cvFileName,
+        cvFileSize: data.cvFileSize,
+      };
+    })().catch((err) => {
+      if (cvSeqRef.current === seq) setCvUploadStatus('error');
+      throw err;
+    });
+    cvUploadPromiseRef.current = promise;
+    return promise;
+  };
+
+  const startPhotoUpload = (file: File): Promise<PhotoUploadResult> => {
+    const seq = ++photoSeqRef.current;
+    setPhotoUploadStatus('uploading');
+    const promise = (async () => {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/interns/upload-photo', { method: 'POST', body: fd });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || 'Failed uploading profile photo. Please verify image format.');
+      }
+      const data = await res.json();
+      if (photoSeqRef.current === seq) setPhotoUploadStatus('ready');
+      return { photoUrl: data.photoUrl };
+    })().catch((err) => {
+      if (photoSeqRef.current === seq) setPhotoUploadStatus('error');
+      throw err;
+    });
+    photoUploadPromiseRef.current = promise;
+    return promise;
+  };
+
+  const handleCvSelect = (file: File | null) => {
+    setCvFile(file);
+    setError(null);
+    if (file) {
+      void startCvUpload(file).catch(() => {});
+    } else {
+      cvUploadPromiseRef.current = null;
+      setCvUploadStatus('idle');
+    }
+  };
+
+  const handlePhotoSelect = (file: File | null) => {
+    setPhotoFile(file);
+    setError(null);
+    if (file) {
+      void startPhotoUpload(file).catch(() => {});
+    } else {
+      photoUploadPromiseRef.current = null;
+      setPhotoUploadStatus('idle');
+    }
+  };
+
   const handleSubmit = async () => {
     const result = validateCurrentStep(4);
     if (!result.ok) {
@@ -256,29 +345,24 @@ export default function InternRegistrationPage() {
 
     setLoading(true);
     setError(null);
+    setSubmitStage('Uploading CV & Photo...');
 
     try {
-      // 1. Upload CV
-      const cvFormData = new FormData();
-      if (cvFile) cvFormData.append('file', cvFile);
-      const cvRes = await fetch('/api/interns/upload-cv', { method: 'POST', body: cvFormData });
-      if (!cvRes.ok) {
-        const errJson = await cvRes.json().catch(() => ({}));
-        throw new Error(errJson.error || 'Failed uploading CV document. Please verify file is a valid PDF under 8MB.');
-      }
-      const cvData = await cvRes.json();
+      // 1 & 2. Await already-started background uploads or run both in parallel
+      const cvPromise =
+        cvUploadPromiseRef.current && cvUploadStatus !== 'error'
+          ? cvUploadPromiseRef.current
+          : startCvUpload(cvFile!);
 
-      // 2. Upload Photo
-      const photoFormData = new FormData();
-      if (photoFile) photoFormData.append('file', photoFile);
-      const photoRes = await fetch('/api/interns/upload-photo', { method: 'POST', body: photoFormData });
-      if (!photoRes.ok) {
-        const errJson = await photoRes.json().catch(() => ({}));
-        throw new Error(errJson.error || 'Failed uploading profile photo. Please verify image format.');
-      }
-      const photoData = await photoRes.json();
+      const photoPromise =
+        photoUploadPromiseRef.current && photoUploadStatus !== 'error'
+          ? photoUploadPromiseRef.current
+          : startPhotoUpload(photoFile!);
+
+      const [cvData, photoData] = await Promise.all([cvPromise, photoPromise]);
 
       // 3. Register intern profile
+      setSubmitStage('Generating Passport...');
       const payload = {
         fullName: formData.fullName.trim(),
         email: formData.email.trim(),
@@ -882,15 +966,27 @@ export default function InternRegistrationPage() {
                       id="cv"
                       type="file"
                       accept=".pdf,application/pdf"
-                      onChange={(e) => setCvFile(e.target.files?.[0] || null)}
+                      onChange={(e) => handleCvSelect(e.target.files?.[0] || null)}
                       className="hidden"
                     />
                     <label htmlFor="cv" className="cursor-pointer block">
-                      <Upload className="w-8 h-8 mx-auto mb-2 text-cyan-400" />
+                      {cvUploadStatus === 'uploading' ? (
+                        <Loader2 className="w-8 h-8 mx-auto mb-2 text-cyan-400 animate-spin" />
+                      ) : (
+                        <Upload className="w-8 h-8 mx-auto mb-2 text-cyan-400" />
+                      )}
                       <p className={`text-xs font-bold ${cvFile ? 'text-emerald-300' : 'text-sky-200'}`}>
                         {cvFile ? cvFile.name : 'Click to select PDF CV document'}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-1">PDF document up to 8MB</p>
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        {cvUploadStatus === 'uploading'
+                          ? 'Uploading CV in background...'
+                          : cvUploadStatus === 'ready'
+                            ? 'Uploaded & ready'
+                            : cvUploadStatus === 'error'
+                              ? 'Upload will retry on submit'
+                              : 'PDF document up to 8MB'}
+                      </p>
                     </label>
                   </div>
                 </div>
@@ -905,15 +1001,27 @@ export default function InternRegistrationPage() {
                       id="photo"
                       type="file"
                       accept=".jpg,.jpeg,.png,.webp"
-                      onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                      onChange={(e) => handlePhotoSelect(e.target.files?.[0] || null)}
                       className="hidden"
                     />
                     <label htmlFor="photo" className="cursor-pointer block">
-                      <GraduationCap className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
+                      {photoUploadStatus === 'uploading' ? (
+                        <Loader2 className="w-8 h-8 mx-auto mb-2 text-emerald-400 animate-spin" />
+                      ) : (
+                        <GraduationCap className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
+                      )}
                       <p className={`text-xs font-bold ${photoFile ? 'text-emerald-300' : 'text-sky-200'}`}>
                         {photoFile ? photoFile.name : 'Click to select profile portrait'}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-1">JPG, PNG or WebP up to 4MB</p>
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        {photoUploadStatus === 'uploading'
+                          ? 'Uploading photo in background...'
+                          : photoUploadStatus === 'ready'
+                            ? 'Uploaded & ready'
+                            : photoUploadStatus === 'error'
+                              ? 'Upload will retry on submit'
+                              : 'JPG, PNG or WebP up to 4MB'}
+                      </p>
                     </label>
                   </div>
                 </div>
@@ -968,7 +1076,7 @@ export default function InternRegistrationPage() {
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating Passport...
+                    {submitStage}
                   </>
                 ) : (
                   <>
