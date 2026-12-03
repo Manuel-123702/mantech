@@ -549,9 +549,9 @@ export function Navbar() {
               title="Post a job or internship free"
             >
               <span className="flex items-center justify-center w-5 h-5 rounded-lg bg-slate-950/15">
-                <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
+                <Zap className="w-3.5 h-3.5 fill-gray-950 text-gray-950" />
               </span>
-              <span className="font-extrabold tracking-tight">Post Free</span>
+              <span className="font-extrabold text-gray-950 tracking-tight">Post Free</span>
             </Link>
 
             {user ? (
@@ -829,9 +829,9 @@ export function Navbar() {
                   <Link
                     href="/post"
                     onClick={closeMobile}
-                    className="flex items-center justify-center gap-2 w-full p-3 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20"
+                    className="flex items-center justify-center gap-2 w-full p-3 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 text-white/70 font-extrabold text-xs shadow-lg shadow-cyan-500/20"
                   >
-                    <Zap className="h-4 w-4 fill-slate-950" />
+                    <Zap className="h-4 w-4 fill-white/70" />
                     <span>Post a Job / Internship Free</span>
                   </Link>
 
